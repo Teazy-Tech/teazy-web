@@ -9,9 +9,9 @@ import {
 } from "formik";
 import { useId, useMemo, type ReactNode } from "react";
 import type { z } from "zod";
-import { toFormikValidate } from "zod-formik-adapter";
 import { cn } from "@/lib/utils";
 import { FormKitProvider } from "./FormKitContext";
+import { formikValidate } from "./formikValidate";
 
 export interface FormProps<S extends z.ZodType<FormikValues, FormikValues>> {
   /** The feature's Zod schema (`<feature>.schema.ts`). Validation runs on every change. */
@@ -41,7 +41,7 @@ export function Form<S extends z.ZodType<FormikValues, FormikValues>>({
   ...rest
 }: FormProps<S>) {
   const idPrefix = useId().replace(/:/g, "");
-  const validate = useMemo(() => toFormikValidate(schema), [schema]);
+  const validate = useMemo(() => formikValidate(schema), [schema]);
 
   return (
     <Formik<z.input<S>>

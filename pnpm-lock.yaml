@@ -77,9 +77,6 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
-      zod-formik-adapter:
-        specifier: ^2.1.0
-        version: 2.1.0(formik@2.4.9(@types/react@19.3.0)(react@19.3.0))(zod@4.6.7)
     devDependencies:
       '@playwright/test':
         specifier: ^1.65.0
@@ -4292,12 +4289,6 @@ packages:
   yocto-queue@0.1.0:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
-
-  zod-formik-adapter@2.1.0:
-    resolution: {integrity: sha512-twIV9AZoZ0+JpW4L8Dz85iRXrwEhKhiAEtaUShi6QDyKOFdAECqAoBMn/1AQC7xHU50l7T+tcgKh1o9D9I+d5Q==}
-    peerDependencies:
-      formik: ^2.2.9
-      zod: 4.x
 
   zod-validation-error@4.0.2:
     resolution: {integrity: sha512-Q6/nZLe6jxuU80qb/4uJ4t5v2VEZ44lzQjPDhYJNztRQ4wyWc6VF3D3Kb/fAuPetZQnhS3hnajCf9CsWesghLQ==}
@@ -8585,11 +8576,6 @@ snapshots:
       yargs-parser: 21.1.1
 
   yocto-queue@0.1.0: {}
-
-  zod-formik-adapter@2.1.0(formik@2.4.9(@types/react@19.3.0)(react@19.3.0))(zod@4.6.7):
-    dependencies:
-      formik: 2.4.9(@types/react@19.3.0)(react@19.3.0)
-      zod: 4.6.7
 
   zod-validation-error@4.0.2(zod@4.6.7):
     dependencies:

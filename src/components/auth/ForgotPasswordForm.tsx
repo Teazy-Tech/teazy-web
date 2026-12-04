@@ -32,7 +32,7 @@ export function ForgotPasswordForm() {
       aria-label="Reset password"
       onSubmit={async ({ email }, helpers) => {
         helpers.setStatus(undefined);
-        const supabase = authClient();
+        const supabase = await authClient();
         if (!supabase) return helpers.setStatus({ formError: NOT_CONFIGURED_MESSAGE });
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: callbackUrl("/reset-password"),

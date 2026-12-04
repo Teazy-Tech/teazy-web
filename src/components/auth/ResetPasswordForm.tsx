@@ -25,10 +25,10 @@ export function ResetPasswordForm() {
   );
 
   useEffect(() => {
-    const supabase = authClient();
-    if (!supabase) return;
     let active = true;
-    void supabase.auth.getSession().then(({ data }) => {
+    void authClient().then(async (supabase) => {
+      if (!supabase) return;
+      const { data } = await supabase.auth.getSession();
       if (active) setState(data.session ? "ready" : "expired");
     });
     return () => {
@@ -61,7 +61,7 @@ export function ResetPasswordForm() {
       aria-label="Choose a new password"
       onSubmit={async ({ password }, helpers) => {
         helpers.setStatus(undefined);
-        const supabase = authClient();
+        const supabase = await authClient();
         if (!supabase) return helpers.setStatus({ formError: NOT_CONFIGURED_MESSAGE });
         const { error } = await supabase.auth.updateUser({ password });
         if (error) return helpers.setStatus({ formError: authErrorMessage(error) });

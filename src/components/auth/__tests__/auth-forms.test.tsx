@@ -17,7 +17,7 @@ const auth = {
   resetPasswordForEmail: vi.fn(),
 };
 vi.mock("../supabase", () => ({
-  authClient: () => ({ auth }),
+  authClient: async () => ({ auth }),
   callbackUrl: (next: string) =>
     `http://localhost:3000/auth/callback?next=${encodeURIComponent(next)}`,
   NOT_CONFIGURED_MESSAGE: "not configured",

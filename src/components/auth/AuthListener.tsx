@@ -20,9 +20,10 @@ export function AuthListener() {
     let unsubscribe: (() => void) | undefined;
     let cancelled = false;
 
-    void import("./supabase").then(({ authClient }) => {
+    void import("./supabase").then(async ({ authClient }) => {
       if (cancelled) return;
-      const supabase = authClient();
+      const supabase = await authClient();
+      if (cancelled) return;
       if (!supabase) {
         dispatch(signedOut());
         return;

@@ -20,7 +20,7 @@ export function SignInForm({ next, onSuccess }: { next: string; onSuccess?: () =
       aria-label="Sign in"
       onSubmit={async (values, helpers) => {
         helpers.setStatus(undefined);
-        const supabase = authClient();
+        const supabase = await authClient();
         if (!supabase) return helpers.setStatus({ formError: NOT_CONFIGURED_MESSAGE });
         const { error } = await supabase.auth.signInWithPassword(values);
         if (error) return helpers.setStatus({ formError: authErrorMessage(error) });
