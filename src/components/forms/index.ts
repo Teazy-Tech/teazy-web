@@ -7,8 +7,10 @@ export {
   type FileUploadFieldProps,
 } from "./FileUploadField";
 export { Form, type FormProps } from "./Form";
+export { FormSkeleton } from "./FormSkeleton";
 export { SelectField, type SelectOption } from "./SelectField";
 export { SubmitButton } from "./SubmitButton";
 export { TeachingContextFields, type TeachingContextFieldNames } from "./TeachingContextFields";
 export { TextareaField } from "./TextareaField";
 export { TextField } from "./TextField";
+export { toCurriculum, useCurricula } from "./useCurricula";

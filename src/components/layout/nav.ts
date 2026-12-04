@@ -146,6 +146,14 @@ export function toolById(id: ToolId): NavItem {
   return tool;
 }
 
+export type PersonalId = (typeof PERSONAL_ITEMS)[number]["id"];
+
+export function personalById(id: PersonalId): NavItem {
+  const item = PERSONAL_ITEMS.find((p) => p.id === id);
+  if (!item) throw new Error(`Unknown personal page: ${id}`);
+  return item;
+}
+
 export interface NavGroup {
   label: string;
   items: readonly NavItem[];

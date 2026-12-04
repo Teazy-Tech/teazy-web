@@ -17,6 +17,7 @@ export type GateFeature =
   | "slides"
   | "rubric"
   | "simplifier"
+  | "video"
   | "assessment"
   | "workspace"
   | "download";
