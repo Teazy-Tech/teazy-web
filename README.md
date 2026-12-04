@@ -193,6 +193,8 @@ features/<name>/
 
 Existing features: `marketing` (home, hubs, pricing plans) and `dashboard` (signed-in home), both WEB-05.
 
+A tool page whose API isn't live yet still ships its real form, inside `ToolPage` with `connected={false}`: a "Coming soon" notice, full validation and the sign-in gate, and Generate answers with `TOOL_NOT_CONNECTED_MESSAGE` instead of calling the API. Curriculum fields read `GET /curricula` through `useCurricula()`, so they fill in as soon as API-06 is live. Connecting a tool = replace that message with the generated mutation and render the output, then drop `connected={false}`. Form tests share `src/test/toolForm.tsx` and `src/test/api.ts`.
+
 Planned features and owners: lessons, quizzes, resources, workspace, usage, billing, account, assessment (Oba); simplifier, videos, bulk-marking (Goodness + Oba); admin (Toye + Oba).
 
 Pages in `app/` stay thin. A page file over ~150 lines is a review flag.
