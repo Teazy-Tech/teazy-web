@@ -4,8 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { PlanId } from "@/lib/plans";
 import { cn } from "@/lib/utils";
-import { useAppSelector } from "@/store/hooks";
-import { selectIsSignedIn } from "@/store/slices/session";
+import { useSession } from "@/store/hooks";
 
 const LABELS: Record<PlanId, string> = {
   free: "Start free",
@@ -20,7 +19,7 @@ const LABELS: Record<PlanId, string> = {
  * buttons arrive with checkout in WEB-15.
  */
 export function PlanCta({ plan }: { plan: PlanId }) {
-  const signedIn = useAppSelector(selectIsSignedIn);
+  const { signedIn } = useSession();
   const className = cn(
     "h-11 w-full",
     plan === "standard" && "bg-gradient-primary shadow-glow text-white hover:opacity-90",

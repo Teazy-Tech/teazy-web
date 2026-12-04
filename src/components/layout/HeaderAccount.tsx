@@ -3,8 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { useAppSelector } from "@/store/hooks";
-import { selectSessionStatus, selectSessionUser } from "@/store/slices/session";
+import { useSession } from "@/store/hooks";
 
 const onNavy = "text-navy-foreground hover:bg-navy-foreground/10 hover:text-navy-foreground";
 
@@ -19,8 +18,7 @@ const AccountMenu = dynamic(() => import("./AccountMenu"), {
  * account menu. Plan badges and "Upgrade" arrive with billing (WEB-15).
  */
 export function HeaderAccount() {
-  const status = useAppSelector(selectSessionStatus);
-  const user = useAppSelector(selectSessionUser);
+  const { status, user } = useSession();
 
   // Reserve the space until the auth client reports, so nothing jumps.
   if (status === "unknown") return <div aria-hidden className="h-9 w-36" />;

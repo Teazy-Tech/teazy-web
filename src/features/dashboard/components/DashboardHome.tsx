@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import { ASSESS_TOOLS, CREATE_TOOLS, type NavItem } from "@/components/layout";
-import { useAppSelector } from "@/store/hooks";
-import { selectSessionUser } from "@/store/slices/session";
+import { useSession } from "@/store/hooks";
 
 /**
  * Where a teacher lands after sign-in: every tool, one tap away. The usage
  * panel (WEB-13) and assessment aggregates (API-14) are added here later.
  */
 export function DashboardHome() {
-  const user = useAppSelector(selectSessionUser);
+  const { user } = useSession();
 
   return (
     <div className="mx-auto w-full max-w-5xl">
