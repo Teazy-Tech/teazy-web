@@ -1,4 +1,5 @@
-// App shell shared by every route group (WEB-05). OutputToolbar and UsagePanel join in WEB-13.
+// App shell shared by every route group (WEB-05), and the output toolbar every tool page uses (WEB-13).
+// UsagePanel joins once the usage API (API-11) exists.
 export {
   ALL_TOOLS,
   ASSESS_TOOLS,
@@ -9,6 +10,7 @@ export {
   type NavItem,
   type ToolId,
 } from "./nav";
+export { OutputToolbar, type OutputToolbarProps, type SaveStatus } from "./OutputToolbar";
 export { SiteFooter } from "./SiteFooter";
 export { SiteHeader } from "./SiteHeader";
 export { ToolsBottomBar } from "./ToolsBottomBar";
