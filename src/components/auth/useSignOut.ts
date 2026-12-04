@@ -18,7 +18,7 @@ export function useSignOut() {
   return useCallback(async () => {
     // Loaded on click so the header doesn't ship the Supabase client.
     const { authClient } = await import("./supabase");
-    const supabase = authClient();
+    const supabase = await authClient();
     if (supabase) {
       const { error } = await supabase.auth.signOut();
       if (error) {

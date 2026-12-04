@@ -11,12 +11,13 @@ export function GoogleButton({ next }: { next: string }) {
   const [busy, setBusy] = useState(false);
 
   async function start() {
-    const supabase = authClient();
+    setBusy(true);
+    const supabase = await authClient();
     if (!supabase) {
+      setBusy(false);
       toast.error(NOT_CONFIGURED_MESSAGE);
       return;
     }
-    setBusy(true);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: callbackUrl(next) },

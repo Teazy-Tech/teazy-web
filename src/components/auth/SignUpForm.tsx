@@ -39,7 +39,7 @@ export function SignUpForm({ next, onSuccess }: { next: string; onSuccess?: () =
       aria-label="Create account"
       onSubmit={async ({ displayName, email, password }, helpers) => {
         helpers.setStatus(undefined);
-        const supabase = authClient();
+        const supabase = await authClient();
         if (!supabase) return helpers.setStatus({ formError: NOT_CONFIGURED_MESSAGE });
         const { data, error } = await supabase.auth.signUp({
           email,
