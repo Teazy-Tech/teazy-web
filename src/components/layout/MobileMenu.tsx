@@ -5,8 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useAppSelector } from "@/store/hooks";
-import { selectIsSignedIn } from "@/store/slices/session";
+import { useSession } from "@/store/hooks";
 import { navGroups, PUBLIC_LINKS } from "./nav";
 import { NavList } from "./NavList";
 
@@ -16,7 +15,7 @@ const NavSheet = dynamic(() => import("./NavSheet"), { ssr: false });
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
   const [requested, setRequested] = useState(false);
-  const signedIn = useAppSelector(selectIsSignedIn);
+  const { signedIn } = useSession();
   const close = () => setOpen(false);
 
   return (

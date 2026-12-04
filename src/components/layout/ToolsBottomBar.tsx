@@ -6,8 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { useAppSelector } from "@/store/hooks";
-import { selectIsSignedIn } from "@/store/slices/session";
+import { useSession } from "@/store/hooks";
 import { activeHref, bottomBarItems, navGroups } from "./nav";
 import { NavList } from "./NavList";
 
@@ -22,7 +21,7 @@ const slot =
  */
 export function ToolsBottomBar() {
   const pathname = usePathname();
-  const signedIn = useAppSelector(selectIsSignedIn);
+  const { signedIn } = useSession();
   const [open, setOpen] = useState(false);
   const [requested, setRequested] = useState(false);
   const items = bottomBarItems(signedIn);
