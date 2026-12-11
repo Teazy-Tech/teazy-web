@@ -33,7 +33,6 @@ describe("app routes", () => {
    * every other page in the sidebar and bottom bar must exist, so none 404s.
    */
   const NOT_BUILT_YET = new Set([
-    "simplifier", // AI-16, Goodness
     "bulk-marking", // WEB-17, Goodness
   ]);
   const pages = [...ALL_TOOLS, ...PERSONAL_ITEMS].filter((item) => !NOT_BUILT_YET.has(item.id));
