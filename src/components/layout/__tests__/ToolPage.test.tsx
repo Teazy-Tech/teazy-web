@@ -34,7 +34,6 @@ describe("app routes", () => {
    */
   const NOT_BUILT_YET = new Set([
     "videos", // AI-17, Goodness
-    "simplifier", // AI-16, Goodness
     "bulk-marking", // WEB-17, Goodness
   ]);
   const pages = [...ALL_TOOLS, ...PERSONAL_ITEMS].filter((item) => !NOT_BUILT_YET.has(item.id));
