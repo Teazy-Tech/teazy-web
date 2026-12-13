@@ -1,5 +1,6 @@
 "use client";
 
+import { resetDate } from "@/lib/resetDate";
 import Link from "next/link";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -41,14 +42,6 @@ function meterFor(usage: Usage, feature: UsageFeature): Meter {
   }
   const { used, limit, remaining } = usage.features[feature];
   return { used, limit, remaining, resetsAt };
-}
-
-function resetDate(resetsAt: string): string {
-  return new Date(resetsAt).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  });
 }
 
 /**

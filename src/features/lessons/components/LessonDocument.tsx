@@ -16,8 +16,10 @@ function group(blocks: Block[]): ReactNode[] {
         i += 1;
       }
       i -= 1;
+      const List = block.type === "numbered" ? "ol" : "ul";
       out.push(
-        <ul key={i} className="my-3 space-y-1.5">
+        // `role="list"` keeps the list for screen readers even though the markers are drawn by hand.
+        <List key={i} role="list" className="my-3 space-y-1.5">
           {items.map((item, n) => (
             <li key={n} className="flex gap-2">
               <span aria-hidden className="text-muted-foreground shrink-0">
@@ -28,7 +30,7 @@ function group(blocks: Block[]): ReactNode[] {
               </span>
             </li>
           ))}
-        </ul>,
+        </List>,
       );
     } else if (block.type === "pagebreak") {
       continue; // Only the PDF and Word file have pages.

@@ -121,12 +121,42 @@ export function parseLessonMarkdown(markdown: string): Block[] {
     }
     const numbered = /^(\d+)[.)]\s+(.*)$/.exec(line);
     if (numbered) {
-      blocks.push({ type: "numbered", label: `${numbered[1]}.`, runs: parseInline(numbered[2]) });
+      // Numbered from 1 within each list, whatever the text says ("1. 1. 1." is common
+      // from AI models), so the screen, PDF and Word (which restarts each list) agree.
+      let position = 1;
+      for (let i = blocks.length - 1; blocks[i]?.type === "numbered"; i -= 1) position += 1;
+      blocks.push({ type: "numbered", label: `${position}.`, runs: parseInline(numbered[2]) });
       continue;
     }
     blocks.push({ type: "paragraph", runs: parseInline(line) });
   }
   return blocks;
+}
+
+/**
+ * The text a teacher gets from Copy: the same headings, bullets and numbers as the
+ * screen, without Markdown symbols (`**`, `#`) that look like clutter once pasted.
+ */
+export function toPlainText(markdown: string): string {
+  const text = (runs: TextRun[]) => runs.map((r) => r.text).join("");
+  return parseLessonMarkdown(markdown)
+    .map((block) => {
+      switch (block.type) {
+        case "heading":
+          return `\n${text(block.runs)}`;
+        case "bullet":
+          return `• ${text(block.runs)}`;
+        case "numbered":
+          return `${block.label} ${text(block.runs)}`;
+        case "pagebreak":
+          return "";
+        case "paragraph":
+          return text(block.runs);
+      }
+    })
+    .filter((line, i, all) => line !== "" || (i > 0 && all[i - 1] !== ""))
+    .join("\n")
+    .trim();
 }
 
 /** Headings are bold already; `## **Objectives**` shouldn't make that a special case. */

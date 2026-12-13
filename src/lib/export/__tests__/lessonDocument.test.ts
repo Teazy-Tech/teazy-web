@@ -1,5 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { exportFileName, latexToText, parseInline, parseLessonMarkdown } from "../lessonDocument";
+import {
+  exportFileName,
+  latexToText,
+  parseInline,
+  parseLessonMarkdown,
+  toPlainText,
+} from "../lessonDocument";
+
+describe("numbering and plain text", () => {
+  it("numbers each list from 1, whatever the text says", () => {
+    const labels = (md: string) =>
+      parseLessonMarkdown(md).flatMap((b) => (b.type === "numbered" ? [b.label] : []));
+    expect(labels("1. a\n1. b\n1. c")).toEqual(["1.", "2.", "3."]);
+    expect(labels("3. a\n4. b\n\nText\n\n1. c")).toEqual(["1.", "2.", "1."]);
+  });
+
+  it("copies as readable text without Markdown symbols", () => {
+    expect(toPlainText("# Title\n\nSome **bold** text\n\n- one\n- two\n\n1. first")).toBe(
+      "Title\nSome bold text\n• one\n• two\n1. first",
+    );
+  });
+});
 
 describe("parseLessonMarkdown", () => {
   it("turns a lesson note into headings, lists and paragraphs", () => {

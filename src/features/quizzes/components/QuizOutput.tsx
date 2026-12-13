@@ -4,7 +4,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { OutputToolbar } from "@/components/layout";
 import { Button } from "@/components/ui/button";
-import { downloadLessonPdf, downloadLessonWord } from "@/lib/export";
+import { downloadLessonPdf, downloadLessonWord, toPlainText } from "@/lib/export";
 import type { Quiz } from "@/store/generated/api";
 import { quizToMarkdown } from "../quizzes.markdown";
 import { quizSubtitle } from "../quizzes.request";
@@ -36,7 +36,7 @@ export function QuizOutput({ quiz }: { quiz: Quiz }) {
       <div className="mt-3 flex flex-wrap items-center gap-2 print:hidden">
         <OutputToolbar
           label="Quiz actions"
-          getText={() => exportable().markdown}
+          getText={() => toPlainText(exportable().markdown)}
           onDownloadPdf={() => downloadLessonPdf(exportable())}
           onDownloadWord={() => downloadLessonWord(exportable())}
         />

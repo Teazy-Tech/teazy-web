@@ -26,7 +26,7 @@ function LessonToolInner() {
   const { state, generate, stop } = useLessonGeneration();
   const saved = useGetLessonQuery({ id: savedId ?? "" }, { skip: !savedId });
 
-  const lesson = state.status === "done" ? state.lesson : saved.data?.data;
+  const lesson = state.status === "done" ? state.lesson : saved.currentData?.data;
 
   return (
     <div className="space-y-8">
