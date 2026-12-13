@@ -15,9 +15,8 @@ export interface WorkspaceKindInfo {
 
 /**
  * The kinds `GET /workspace` returns (API-10), in the order of the filter.
- * Lesson notes and quizzes open from their pages (`?id=`). The other kinds
- * can't be opened yet: resources need their worksheet, slides and rubric
- * pages (WEB-14), and marked scripts and marking schemes need WEB-16.
+ * Lesson notes, quizzes and resources open from their pages (`?id=`). Marked
+ * scripts and marking schemes can't be opened yet (WEB-16).
  */
 export const WORKSPACE_KINDS: readonly WorkspaceKindInfo[] = [
   {
@@ -34,7 +33,15 @@ export const WORKSPACE_KINDS: readonly WorkspaceKindInfo[] = [
     icon: ListChecks,
     href: (id) => `/quizzes?id=${id}`,
   },
-  { kind: "resource", label: "Resources", singular: "resource", icon: FileStack },
+  {
+    kind: "resource",
+    label: "Resources",
+    singular: "resource",
+    icon: FileStack,
+    // The list doesn't say whether it is a worksheet, slides or a rubric, so it
+    // opens on the worksheet page, which sends it to the right one.
+    href: (id) => `/worksheets?id=${id}`,
+  },
   { kind: "assessment", label: "Marked scripts", singular: "marked script", icon: ClipboardCheck },
   {
     kind: "marking-scheme",
