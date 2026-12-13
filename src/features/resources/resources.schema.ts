@@ -22,7 +22,7 @@ const base = {
   details: z.string().trim().max(3000, "Keep the details under 3,000 characters"),
 };
 
-/** The resource requests. Mirror `POST /resources` once AI-12 publishes it. */
+/** The resource requests; `resources.request.ts` turns them into `POST /resources` (AI-12). */
 export const worksheetSchema = z.object({
   ...base,
   topic: required("Enter the worksheet topic").max(300, "Keep the topic under 300 characters"),
@@ -53,3 +53,6 @@ export const RESOURCE_INITIAL_VALUES = {
   slides: z.input<typeof slidesSchema>;
   rubric: z.input<typeof rubricSchema>;
 };
+
+/** What the form hands over: every field as text, as the form kit holds them. */
+export type ResourceFormValues = Record<string, string>;

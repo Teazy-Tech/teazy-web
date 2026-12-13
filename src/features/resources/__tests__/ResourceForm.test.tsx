@@ -1,12 +1,7 @@
 import type { UserEvent } from "@testing-library/user-event";
 import { beforeEach, describe, it, vi } from "vitest";
 import { API_CURRICULA, stubApi } from "@/test/api";
-import {
-  expectGatesVisitors,
-  expectNotConnectedMessage,
-  expectValidates,
-  type ToolFormCase,
-} from "@/test/toolForm";
+import { expectGatesVisitors, expectValidates, type ToolFormCase } from "@/test/toolForm";
 import { ResourceForm } from "..";
 
 vi.mock("next/navigation", () => ({
@@ -31,13 +26,11 @@ function run(name: string, c: ToolFormCase) {
   describe(name, () => {
     it("checks required fields before anything is sent", () => expectValidates(c));
     it("opens sign-in for visitors", () => expectGatesVisitors(c));
-    it("tells signed-in teachers the tool is not connected yet", () =>
-      expectNotConnectedMessage(c));
   });
 }
 
 run("ResourceForm: worksheet", {
-  ui: <ResourceForm kind="worksheet" />,
+  ui: <ResourceForm kind="worksheet" onGenerate={vi.fn()} />,
   feature: "worksheet",
   submit: "Create worksheet",
   fill: typeTopic(/topic/i, "Adding fractions"),
@@ -45,7 +38,7 @@ run("ResourceForm: worksheet", {
 });
 
 run("ResourceForm: slides", {
-  ui: <ResourceForm kind="slides" />,
+  ui: <ResourceForm kind="slides" onGenerate={vi.fn()} />,
   feature: "slides",
   submit: "Create slides",
   fill: typeTopic(/topic/i, "Photosynthesis"),
@@ -53,7 +46,7 @@ run("ResourceForm: slides", {
 });
 
 run("ResourceForm: rubric", {
-  ui: <ResourceForm kind="rubric" />,
+  ui: <ResourceForm kind="rubric" onGenerate={vi.fn()} />,
   feature: "rubric",
   submit: "Create rubric",
   fill: typeTopic(/assignment/i, "Argumentative essay on climate change"),
