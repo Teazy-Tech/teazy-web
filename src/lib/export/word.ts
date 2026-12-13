@@ -5,6 +5,7 @@ import {
   HeadingLevel,
   LevelFormat,
   Packer,
+  PageBreak,
   PageNumber,
   Paragraph,
   TextRun,
@@ -69,6 +70,9 @@ export async function buildLessonDocx(lesson: LessonExport): Promise<Blob> {
         break;
       case "paragraph":
         children.push(new Paragraph({ children: runs(block.runs), spacing: { after: 120 } }));
+        break;
+      case "pagebreak":
+        children.push(new Paragraph({ children: [new PageBreak()] }));
         break;
     }
   }

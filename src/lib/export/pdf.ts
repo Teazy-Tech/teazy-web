@@ -179,6 +179,14 @@ export function buildLessonPdf(lesson: LessonExport): Blob {
   y += STYLE.subtitle.after;
 
   for (const block of parseLessonMarkdown(lesson.markdown)) {
+    if (block.type === "pagebreak") {
+      // No blank page when nothing has been written since the last break.
+      if (y > PAGE.margin) {
+        pdf.addPage();
+        y = PAGE.margin;
+      }
+      continue;
+    }
     if (block.type === "heading") {
       const style = STYLE[block.level];
       y += style.before;

@@ -10,11 +10,23 @@ import {
   TextField,
   useCurricula,
 } from "@/components/forms";
-import { TOOL_NOT_CONNECTED_MESSAGE } from "@/components/layout";
-import { LESSON_CONTENT_USED_CHARS, QUIZ_INITIAL_VALUES, quizSchema } from "../quizzes.schema";
+import { apiErrorMessage } from "@/store/apiError";
+import {
+  LESSON_CONTENT_USED_CHARS,
+  QUIZ_INITIAL_VALUES,
+  quizSchema,
+  type QuizFormValues,
+} from "../quizzes.schema";
 
-/** The quiz request: lesson notes in, quiz out. Generation is wired to `POST /quizzes` (AI-11). */
-export function QuizForm() {
+/**
+ * The quiz request: lesson notes in, quiz out. `onGenerate` makes the quiz and
+ * settles when it is saved; a failure is shown here so the teacher can try again.
+ */
+export function QuizForm({
+  onGenerate,
+}: {
+  onGenerate: (values: QuizFormValues) => Promise<unknown>;
+}) {
   const { curricula } = useCurricula();
   const { requireAuth } = useAuthGate();
 
@@ -23,10 +35,14 @@ export function QuizForm() {
       schema={quizSchema}
       initialValues={QUIZ_INITIAL_VALUES}
       aria-label="Quiz details"
-      onSubmit={(values, helpers) => {
+      onSubmit={async (values, helpers) => {
         helpers.setStatus(undefined);
         if (!requireAuth({ feature: "quiz", values, autoSubmit: true })) return;
-        helpers.setStatus({ formError: TOOL_NOT_CONNECTED_MESSAGE });
+        try {
+          await onGenerate(values);
+        } catch (error) {
+          helpers.setStatus({ formError: apiErrorMessage(error) });
+        }
       }}
     >
       <ResumePendingAction feature="quiz" />

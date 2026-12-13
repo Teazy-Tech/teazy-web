@@ -87,7 +87,7 @@ export function UsagePanel({ feature }: { feature: UsageFeature }) {
   return (
     <section
       aria-label={`Your ${noun} allowance`}
-      className="bg-card mt-6 rounded-xl border p-4 sm:p-5"
+      className="bg-card mt-6 rounded-xl border p-4 sm:p-5 print:hidden"
     >
       <p className="text-sm font-medium">
         {unlimited

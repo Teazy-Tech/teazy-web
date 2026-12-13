@@ -30,6 +30,8 @@ function group(blocks: Block[]): ReactNode[] {
           ))}
         </ul>,
       );
+    } else if (block.type === "pagebreak") {
+      continue; // Only the PDF and Word file have pages.
     } else if (block.type === "heading") {
       const Tag = block.level === 1 ? "h3" : block.level === 2 ? "h4" : "h5";
       out.push(

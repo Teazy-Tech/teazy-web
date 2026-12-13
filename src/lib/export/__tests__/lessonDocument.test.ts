@@ -87,4 +87,12 @@ describe("exportFileName", () => {
   it("falls back when the title has no usable characters", () => {
     expect(exportFileName("???", "docx")).toBe("lesson-note.docx");
   });
+
+  it("reads <!-- pagebreak --> as a page break and not as text", () => {
+    expect(parseLessonMarkdown("One\n<!-- pagebreak -->\nTwo").map((b) => b.type)).toEqual([
+      "paragraph",
+      "pagebreak",
+      "paragraph",
+    ]);
+  });
 });

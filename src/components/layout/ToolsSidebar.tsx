@@ -8,7 +8,7 @@ import { NavList } from "./NavList";
 export function ToolsSidebar() {
   const { signedIn } = useSession();
   return (
-    <aside className="bg-sidebar border-sidebar-border sticky top-[61px] hidden h-[calc(100svh-61px)] w-64 shrink-0 overflow-y-auto border-r p-2 py-4 md:block">
+    <aside className="bg-sidebar border-sidebar-border sticky top-[61px] hidden h-[calc(100svh-61px)] w-64 shrink-0 overflow-y-auto border-r p-2 py-4 md:block print:hidden">
       <nav aria-label="Tools">
         <NavList groups={navGroups(signedIn)} />
       </nav>
