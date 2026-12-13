@@ -13,35 +13,30 @@ const TOOLS = [
     heading: "Lesson notes",
     submit: "Create lesson note",
     field: /^Topic/,
-    connected: true,
   },
   {
     path: "/quizzes",
     heading: "Quiz generator",
     submit: "Create quiz",
     field: /^Lesson notes/,
-    connected: true,
   },
   {
     path: "/worksheets",
     heading: "Worksheet designer",
     submit: "Create worksheet",
     field: /^Topic/,
-    connected: true,
   },
   {
     path: "/slides",
     heading: "Presentation slides",
     submit: "Create slides",
     field: /^Topic/,
-    connected: true,
   },
   {
     path: "/rubrics",
     heading: "Rubric generator",
     submit: "Create rubric",
     field: /^Assignment\b(?! type)/,
-    connected: true,
   },
 ];
 
@@ -99,8 +94,7 @@ for (const tool of TOOLS) {
       const response = await page.goto(tool.path);
       expect(response?.status()).toBe(200);
       await expect(page.getByRole("heading", { level: 1, name: tool.heading })).toBeVisible();
-      if ("connected" in tool) await expect(page.getByText("Coming soon")).toBeHidden();
-      else await expect(page.getByText("Coming soon")).toBeVisible();
+      await expect(page.getByText("Coming soon")).toBeHidden();
       await expectNoSidewaysScroll(page);
     });
 
