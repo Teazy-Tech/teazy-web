@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// E2E tests (QA-01). Locally they start `pnpm dev`; in CI set E2E_BASE_URL to
-// the Vercel preview URL instead.
+// E2E tests (QA-01). Locally they start `pnpm dev`. In CI they run against the
+// production build (`pnpm build` first, then `pnpm start`), or against the
+// Vercel preview if E2E_BASE_URL is set.
 const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 
 export default defineConfig({
@@ -18,5 +19,9 @@ export default defineConfig({
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : { command: "pnpm dev", url: baseURL, reuseExistingServer: !process.env.CI },
+    : {
+        command: process.env.CI ? "pnpm start" : "pnpm dev",
+        url: baseURL,
+        reuseExistingServer: !process.env.CI,
+      },
 });
