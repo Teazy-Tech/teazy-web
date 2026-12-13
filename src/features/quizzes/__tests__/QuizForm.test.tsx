@@ -40,6 +40,6 @@ run("QuizForm", {
   ui: <QuizForm />,
   feature: "quiz",
   submit: "Create quiz",
-  fill: typeTopic(/topic/i, "Photosynthesis"),
-  emptyError: "Enter the quiz topic",
+  fill: typeTopic(/lesson notes/i, "Plants make food from light."),
+  emptyError: "Paste the lesson notes to make the quiz from",
 });

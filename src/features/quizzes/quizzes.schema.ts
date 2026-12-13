@@ -1,24 +1,24 @@
 import { z } from "zod";
 
-export const QUESTION_COUNTS = ["5", "10", "15", "20"] as const;
-
-export const QUESTION_TYPES = [
-  { value: "mixed", label: "Mixed" },
-  { value: "multiple-choice", label: "Multiple choice only" },
-  { value: "short-answer", label: "Short answer only" },
-] as const;
-
 const required = (message: string) => z.string().trim().min(1, message);
 
-/** The quiz request. Mirrors `POST /quizzes` once AI-11 publishes it. */
+/** `POST /quizzes` builds the quiz from lesson text; only the first 4,000 characters are used. */
+export const LESSON_CONTENT_USED_CHARS = 4000;
+
+/**
+ * The quiz request. Mirrors `POST /quizzes` (AI-11): the quiz is made from the
+ * lesson text, so the lesson is required and the topic is only a label. The API
+ * has no question count or type, so the form has none either.
+ */
 export const quizSchema = z.object({
   curriculumId: required("Choose a curriculum"),
   classLevel: required("Choose a class"),
   subjectId: required("Choose a subject"),
-  topic: required("Enter the quiz topic").max(200, "Keep the topic under 200 characters"),
-  questionCount: z.enum(QUESTION_COUNTS),
-  questionType: z.enum(QUESTION_TYPES.map((t) => t.value) as [string, ...string[]]),
-  notes: z.string().trim().max(5000, "Keep the notes under 5,000 characters"),
+  topic: z.string().trim().max(300, "Keep the topic under 300 characters"),
+  lessonContent: required("Paste the lesson notes to make the quiz from").max(
+    100_000,
+    "Keep the lesson notes under 100,000 characters",
+  ),
 });
 
 export type QuizFormValues = z.input<typeof quizSchema>;
@@ -28,7 +28,5 @@ export const QUIZ_INITIAL_VALUES: QuizFormValues = {
   classLevel: "",
   subjectId: "",
   topic: "",
-  questionCount: "10",
-  questionType: "mixed",
-  notes: "",
+  lessonContent: "",
 };
