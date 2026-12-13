@@ -157,14 +157,28 @@ describe("ResourceTool", () => {
     expect(within(table).getByText("Clear and supported")).toBeInTheDocument();
   });
 
-  it("does not show a resource of another kind", async () => {
+  it("sends a resource of another kind to its own page", async () => {
     search.params = new URLSearchParams({ id: SLIDES.id });
     stubFetch({
       "GET /curricula": curricula,
       [`GET /resources/${SLIDES.id}`]: () => json(200, { data: SLIDES }),
     });
     setup("worksheet");
-    expect(await screen.findByText(/isn't a worksheet/)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenCalledWith(`/slides?id=${SLIDES.id}`, { scroll: false }),
+    );
     expect(screen.queryByRole("region", { name: "Photosynthesis" })).toBeNull();
+  });
+
+  it("says so when a resource has no content to show", async () => {
+    search.params = new URLSearchParams({ id: WORKSHEET.id });
+    stubFetch({
+      "GET /curricula": curricula,
+      [`GET /resources/${WORKSHEET.id}`]: () =>
+        json(200, { data: { ...WORKSHEET, content: null } }),
+    });
+    setup("worksheet");
+    expect(await screen.findByText(/isn't a worksheet/)).toBeInTheDocument();
+    expect(router.replace).not.toHaveBeenCalled();
   });
 });

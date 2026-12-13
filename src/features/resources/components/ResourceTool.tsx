@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { FormSkeleton, useCurricula } from "@/components/forms";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiErrorMessage } from "@/store/apiError";
@@ -18,7 +18,8 @@ const PATH = { worksheet: "/worksheets", slides: "/slides", rubric: "/rubrics" }
  * The worksheet, slides and rubric pages (WEB-14): the form, then the saved
  * resource with its toolbar. Its id goes in the address (`/worksheets?id=…`),
  * so reloading, or opening it from the workspace, brings it back. The form is
- * hidden when printing. A resource of another kind in the address is not shown.
+ * hidden when printing. A resource of another kind (the workspace opens every
+ * resource on the worksheet page) is sent to the page for its kind.
  */
 function ResourceToolInner({ kind }: { kind: ResourceKind }) {
   const router = useRouter();
@@ -29,6 +30,11 @@ function ResourceToolInner({ kind }: { kind: ResourceKind }) {
   const saved = useGetResourceQuery({ id: savedId ?? "" }, { skip: !savedId });
   const resource = saved.data?.data;
   const shown = resource?.kind === kind && resource.content ? resource : null;
+  const elsewhere = resource && resource.kind !== kind ? PATH[resource.kind as ResourceKind] : null;
+
+  useEffect(() => {
+    if (resource && elsewhere) router.replace(`${elsewhere}?id=${resource.id}`, { scroll: false });
+  }, [resource, elsewhere, router]);
 
   return (
     <div className="space-y-8">
@@ -53,7 +59,7 @@ function ResourceToolInner({ kind }: { kind: ResourceKind }) {
           {apiErrorMessage(saved.error)}
         </p>
       )}
-      {resource && !shown && (
+      {resource && !shown && !elsewhere && (
         <p role="alert" className="text-destructive text-sm">
           That isn&apos;t a {kind} that can be shown here.
         </p>

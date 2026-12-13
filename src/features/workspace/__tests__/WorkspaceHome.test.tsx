@@ -62,14 +62,24 @@ describe("WorkspaceHome", () => {
   });
 
   it("lists saved work, linking what can be opened", async () => {
-    stubFetch(() => page([item("lesson", "l1", "Fractions"), item("resource", "r1", "Sheet")]));
+    stubFetch(() =>
+      page([
+        item("lesson", "l1", "Fractions"),
+        item("resource", "r1", "Sheet"),
+        item("assessment", "a1", "Marked script"),
+      ]),
+    );
     setup();
     const list = await screen.findByRole("list", { name: "Your saved work" });
     expect(within(list).getByRole("link", { name: "Fractions" })).toHaveAttribute(
       "href",
       "/lessons?id=l1",
     );
-    expect(within(list).queryByRole("link", { name: "Sheet" })).not.toBeInTheDocument();
+    expect(within(list).getByRole("link", { name: "Sheet" })).toHaveAttribute(
+      "href",
+      "/worksheets?id=r1",
+    );
+    expect(within(list).queryByRole("link", { name: "Marked script" })).not.toBeInTheDocument();
     expect(within(list).getByText("Can't be opened here yet.")).toBeInTheDocument();
     expect(list).toHaveTextContent("lesson note · Mathematics · JSS 1 · Nigerian · 1 Dec 2026");
   });
