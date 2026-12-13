@@ -1,7 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { TOOL_NOT_CONNECTED_MESSAGE } from "@/components/layout";
 import { API_CURRICULA, SAVED_TEACHING_CONTEXT, stubApi, TEACHER } from "@/test/api";
 import { renderWithStore } from "@/test/render";
 import { LessonForm } from "..";
@@ -16,11 +15,14 @@ vi.mock("@/lib/supabase/token", () => ({
 }));
 
 beforeEach(() => {
+  onGenerate.mockReset();
   stubApi({ "/curricula": { body: { data: API_CURRICULA } } });
 });
 
+const onGenerate = vi.fn();
+
 function setup(signedIn: boolean) {
-  return renderWithStore(<LessonForm />, {
+  return renderWithStore(<LessonForm onGenerate={onGenerate} />, {
     preloadedState: {
       session: signedIn
         ? { status: "signedIn", user: TEACHER }
@@ -63,9 +65,30 @@ describe("LessonForm", () => {
     });
   });
 
-  it("tells signed-in teachers the tool isn't connected yet", async () => {
+  it("hands the values to generation for signed-in teachers", async () => {
+    onGenerate.mockResolvedValue(undefined);
     setup(true);
     await fillTopic();
-    expect(await screen.findByText(TOOL_NOT_CONNECTED_MESSAGE)).toBeInTheDocument();
+    await waitFor(() => expect(onGenerate).toHaveBeenCalledTimes(1));
+    expect(onGenerate.mock.calls[0][0]).toMatchObject({
+      curriculumId: "nigeria-nerdc",
+      classLevel: "JSS 1",
+      subjectId: "basic-science",
+      topic: "Photosynthesis",
+    });
+  });
+
+  it("shows why generation failed, in plain words, and keeps the form", async () => {
+    onGenerate.mockRejectedValue({
+      status: 429,
+      code: "QUOTA_EXCEEDED",
+      message: "You've used all 10 lesson notes this month.",
+    });
+    setup(true);
+    await fillTopic();
+    expect(
+      await screen.findByText("You've used all 10 lesson notes this month."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: /topic/i })).toHaveValue("Photosynthesis");
   });
 });

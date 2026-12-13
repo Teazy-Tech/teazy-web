@@ -11,17 +11,25 @@ import {
   TextField,
   useCurricula,
 } from "@/components/forms";
-import { TOOL_NOT_CONNECTED_MESSAGE } from "@/components/layout";
+import { apiErrorMessage } from "@/store/apiError";
 import {
   LANGUAGES,
   LESSON_DURATIONS,
   LESSON_INITIAL_VALUES,
   lessonSchema,
   TEACHING_STYLES,
+  type LessonFormValues,
 } from "../lessons.schema";
 
-/** The lesson note request. Generation (SSE) is wired to `POST /lessons` in AI-10. */
-export function LessonForm() {
+/**
+ * The lesson note request. `onGenerate` starts the generation and settles
+ * when it ends; a failure is shown here, so the teacher can fix and try again.
+ */
+export function LessonForm({
+  onGenerate,
+}: {
+  onGenerate: (values: LessonFormValues) => Promise<unknown>;
+}) {
   const { curricula } = useCurricula();
   const { requireAuth } = useAuthGate();
 
@@ -30,10 +38,14 @@ export function LessonForm() {
       schema={lessonSchema}
       initialValues={LESSON_INITIAL_VALUES}
       aria-label="Lesson note details"
-      onSubmit={(values, helpers) => {
+      onSubmit={async (values, helpers) => {
         helpers.setStatus(undefined);
         if (!requireAuth({ feature: "lesson", values, autoSubmit: true })) return;
-        helpers.setStatus({ formError: TOOL_NOT_CONNECTED_MESSAGE });
+        try {
+          await onGenerate(values);
+        } catch (error) {
+          helpers.setStatus({ formError: apiErrorMessage(error) });
+        }
       }}
     >
       <ResumePendingAction feature="lesson" />

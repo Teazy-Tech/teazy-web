@@ -1,0 +1,66 @@
+"use client";
+
+import { useState } from "react";
+import { OutputToolbar } from "@/components/layout";
+import { Textarea } from "@/components/ui/textarea";
+import { downloadLessonPdf, downloadLessonWord } from "@/lib/export";
+import type { Lesson } from "@/store/generated/api";
+import { useLessonSave } from "../hooks/useLessonSave";
+import { lessonSubtitle } from "../lessons.request";
+import { LessonDocument } from "./LessonDocument";
+
+/**
+ * A saved lesson note with the shared toolbar (Copy · Edit · PDF · Word ·
+ * Print · Saved). Editing changes the text in place and saves it a moment
+ * after the teacher stops typing. Mount it with `key={lesson.id}` so a
+ * different lesson starts fresh.
+ */
+export function LessonOutput({ lesson }: { lesson: Lesson }) {
+  const [content, setContent] = useState(lesson.content);
+  const [editing, setEditing] = useState(false);
+  const save = useLessonSave(lesson.id);
+  const exportable = {
+    title: lesson.title,
+    subtitle: lessonSubtitle(lesson),
+    markdown: content,
+  };
+
+  return (
+    <section aria-labelledby="lesson-title" className="bg-card rounded-xl border p-5 sm:p-6">
+      <h2 id="lesson-title" className="text-navy text-xl font-bold">
+        {lesson.title}
+      </h2>
+      <OutputToolbar
+        label="Lesson actions"
+        className="mt-3"
+        getText={() => content}
+        editing={editing}
+        onEditChange={(next) => {
+          setEditing(next);
+          if (!next) void save.flush();
+        }}
+        onDownloadPdf={() => downloadLessonPdf(exportable)}
+        onDownloadWord={() => downloadLessonWord(exportable)}
+        saveStatus={save.status}
+        onRetrySave={save.retry}
+      />
+      <div className="mt-5">
+        {editing ? (
+          <Textarea
+            aria-label="Lesson note text"
+            value={content}
+            rows={24}
+            className="font-mono text-sm"
+            onChange={(event) => {
+              setContent(event.target.value);
+              // The API rejects an empty note, so nothing is saved until there is text.
+              if (event.target.value.trim()) save.queue(event.target.value);
+            }}
+          />
+        ) : (
+          <LessonDocument markdown={content} />
+        )}
+      </div>
+    </section>
+  );
+}

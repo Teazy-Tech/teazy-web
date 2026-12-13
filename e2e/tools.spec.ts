@@ -8,7 +8,13 @@ import { expect, test, type Page } from "@playwright/test";
 // simplifier has no Subject field, which `chooseTeachingContext` always fills;
 // /assessment/bulk (WEB-17) has no page yet. Add each when its journey fits.
 const TOOLS = [
-  { path: "/lessons", heading: "Lesson notes", submit: "Create lesson note", field: /^Topic/ },
+  {
+    path: "/lessons",
+    heading: "Lesson notes",
+    submit: "Create lesson note",
+    field: /^Topic/,
+    connected: true,
+  },
   {
     path: "/quizzes",
     heading: "Quiz generator",
@@ -84,7 +90,8 @@ for (const tool of TOOLS) {
       const response = await page.goto(tool.path);
       expect(response?.status()).toBe(200);
       await expect(page.getByRole("heading", { level: 1, name: tool.heading })).toBeVisible();
-      await expect(page.getByText("Coming soon")).toBeVisible();
+      if ("connected" in tool) await expect(page.getByText("Coming soon")).toBeHidden();
+      else await expect(page.getByText("Coming soon")).toBeVisible();
       await expectNoSidewaysScroll(page);
     });
 
