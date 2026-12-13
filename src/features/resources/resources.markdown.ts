@@ -46,7 +46,7 @@ export function slidesToMarkdown(deck: SlideDeck, { withNotes }: { withNotes: bo
   if (deck.subtitle) lines.push(deck.subtitle, "");
   deck.slides.forEach((slide, i) => {
     lines.push(`## Slide ${i + 1}: ${slide.title}`, "");
-    slide.bullets.forEach((b) => lines.push(`- ${b}`));
+    slide.bullets.filter((b) => b.trim()).forEach((b) => lines.push(`- ${b}`));
     if (withNotes && slide.notes) lines.push("", `**Speaker notes:** ${slide.notes}`);
     lines.push("");
   });
