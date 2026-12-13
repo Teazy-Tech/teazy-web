@@ -5,7 +5,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { OutputToolbar } from "@/components/layout";
 import { Button } from "@/components/ui/button";
-import { downloadLessonPdf, downloadLessonWord, downloadSlidesPptx } from "@/lib/export";
+import {
+  downloadLessonPdf,
+  downloadLessonWord,
+  downloadSlidesPptx,
+  toPlainText,
+} from "@/lib/export";
 import type { Resource, Rubric, SlideDeck, Worksheet } from "@/store/generated/api";
 import { useResourcePictures } from "../hooks/useResourcePictures";
 import { useResourceSave } from "../hooks/useResourceSave";
@@ -70,7 +75,7 @@ function Loaded({ resource, initial }: { resource: Resource; initial: Content })
       <div className="mt-3 flex flex-wrap items-center gap-2 print:hidden">
         <OutputToolbar
           label="Actions"
-          getText={() => exportable().markdown}
+          getText={() => toPlainText(exportable().markdown)}
           editing={editing}
           onEditChange={(next) => {
             setEditing(next);

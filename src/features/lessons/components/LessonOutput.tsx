@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { OutputToolbar } from "@/components/layout";
 import { Textarea } from "@/components/ui/textarea";
-import { downloadLessonPdf, downloadLessonWord } from "@/lib/export";
+import { downloadLessonPdf, downloadLessonWord, toPlainText } from "@/lib/export";
 import type { Lesson } from "@/store/generated/api";
 import { useLessonSave } from "../hooks/useLessonSave";
 import { lessonSubtitle } from "../lessons.request";
@@ -28,14 +28,17 @@ export function LessonOutput({ lesson }: { lesson: Lesson }) {
   };
 
   return (
-    <section aria-labelledby="lesson-title" className="bg-card rounded-xl border p-5 sm:p-6">
+    <section
+      aria-labelledby="lesson-title"
+      className="bg-card rounded-xl border p-5 sm:p-6 print:border-0 print:p-0"
+    >
       <h2 id="lesson-title" className="text-navy text-xl font-bold">
         {lesson.title}
       </h2>
       <OutputToolbar
         label="Lesson actions"
-        className="mt-3"
-        getText={() => content}
+        className="mt-3 print:hidden"
+        getText={() => toPlainText(content)}
         editing={editing}
         onEditChange={(next) => {
           setEditing(next);

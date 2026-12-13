@@ -9,6 +9,7 @@
 import { exportFileName, type LessonExport } from "./lessonDocument";
 import type { SlideExport } from "./slideDeck";
 
+export { toPlainText } from "./lessonDocument";
 export type { LessonExport } from "./lessonDocument";
 export type { SlideExport } from "./slideDeck";
 
