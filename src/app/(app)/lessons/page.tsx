@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Lesson notes · Teazy AI" };
 
 export default function LessonsPage() {
   return (
-    <ToolPage item={toolById("lessons")} connected={false}>
+    <ToolPage item={toolById("lessons")} usage="lesson" connected={false}>
       <Suspense fallback={<FormSkeleton fields={6} />}>
         <LessonForm />
       </Suspense>

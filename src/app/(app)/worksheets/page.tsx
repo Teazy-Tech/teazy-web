@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Worksheet designer · Teazy AI" };
 
 export default function WorksheetsPage() {
   return (
-    <ToolPage item={toolById("worksheets")} connected={false}>
+    <ToolPage item={toolById("worksheets")} usage="worksheet" connected={false}>
       <Suspense fallback={<FormSkeleton fields={5} />}>
         <ResourceForm kind="worksheet" />
       </Suspense>
