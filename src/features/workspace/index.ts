@@ -1,2 +1,2 @@
-// My Workspace (WEB-12). The saved-work list joins when API-10 is live.
+// My Workspace (WEB-12): the saved-work list, filters, search and delete.
 export { WorkspaceHome } from "./components/WorkspaceHome";

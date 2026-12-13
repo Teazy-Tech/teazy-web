@@ -1,42 +1,52 @@
-import { FolderOpen } from "lucide-react";
-import Link from "next/link";
-import { CREATE_TOOLS, ASSESS_TOOLS } from "@/components/layout";
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { WorkspaceKind } from "@/store/generated/api";
+import { parseKind } from "../workspace.kinds";
+import { WorkspaceFilters } from "./WorkspaceFilters";
+import { WorkspacePageList } from "./WorkspacePageList";
+
+const SEARCH_DELAY_MS = 300;
 
 /**
- * My Workspace before `GET /workspace` (API-10) is live: an empty state that
- * points to the tools. The mixed, searchable, paginated list replaces it in WEB-12.
+ * My Workspace (WEB-12): everything the teacher saved, newest first, in one
+ * list from `GET /workspace`. The kind filter lives in the address
+ * (`/workspace?kind=quiz`) so it survives a reload and can be linked to; the
+ * search waits a moment after typing before asking the API.
  */
-export function WorkspaceHome() {
-  const tools = [...CREATE_TOOLS, ASSESS_TOOLS[0]];
+function WorkspaceHomeInner() {
+  const router = useRouter();
+  const kind = parseKind(useSearchParams().get("kind"));
+  const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(search.trim()), SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const setKind = (next: WorkspaceKind | null) =>
+    router.replace(next ? `/workspace?kind=${next}` : "/workspace", { scroll: false });
+  const clear = () => {
+    setSearch("");
+    setQuery("");
+    setKind(null);
+  };
+
   return (
-    <section
-      aria-labelledby="workspace-empty"
-      className="bg-card flex flex-col items-center rounded-xl border border-dashed px-6 py-12 text-center"
-    >
-      <FolderOpen className="text-muted-foreground size-10" aria-hidden />
-      <h2 id="workspace-empty" className="text-navy mt-4 text-lg font-semibold">
-        Nothing saved here yet
-      </h2>
-      <p className="text-muted-foreground mt-1 max-w-md text-sm">
-        Lesson notes, quizzes, worksheets, slides, rubrics, videos, simplified texts and marked
-        scripts you create are saved here automatically.
-      </p>
-      <ul
-        className="mt-6 flex max-w-xl flex-wrap justify-center gap-2"
-        aria-label="Create something"
-      >
-        {tools.map((tool) => (
-          <li key={tool.id}>
-            <Link
-              href={tool.href}
-              className="hover:border-primary/50 hover:text-primary inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm"
-            >
-              <tool.icon className="size-4" aria-hidden />
-              {tool.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div className="space-y-6">
+      <WorkspaceFilters kind={kind} onKind={setKind} search={search} onSearch={setSearch} />
+      <WorkspacePageList key={`${kind}|${query}`} filter={{ kind, q: query }} onClear={clear} />
+    </div>
+  );
+}
+
+export function WorkspaceHome() {
+  return (
+    <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
+      <WorkspaceHomeInner />
+    </Suspense>
   );
 }
