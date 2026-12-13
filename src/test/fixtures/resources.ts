@@ -53,7 +53,7 @@ const slides: SlideDeck = {
       title: "Sunlight",
       bullets: ["Plants need light", "Light is energy"],
       notes: "Ask what plants need.",
-      imagePrompt: "",
+      imagePrompt: "A leaf in sunlight",
     },
   ],
 };

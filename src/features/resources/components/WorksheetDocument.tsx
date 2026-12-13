@@ -1,4 +1,5 @@
 import type { Worksheet } from "@/store/generated/api";
+import type { Picture } from "../hooks/useResourcePictures";
 
 type Question = Worksheet["sections"][number]["questions"][number];
 
@@ -88,9 +89,11 @@ function AnswerSpace({ q }: { q: Question }) {
 export function WorksheetDocument({
   worksheet,
   showKey,
+  images = [],
 }: {
   worksheet: Worksheet;
   showKey: boolean;
+  images?: Picture[];
 }) {
   let n = 0;
   const answers = worksheet.sections.flatMap((s) => s.questions);
@@ -117,6 +120,15 @@ export function WorksheetDocument({
                       <span className="text-muted-foreground"> ({marks(q.marks)})</span>
                     )}
                   </p>
+                  {images[n - 1] && (
+                    // `n` is this question's number by now. A generated picture held in memory, not a file.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={images[n - 1] ?? ""}
+                      alt={q.imagePrompt}
+                      className="mt-2 max-h-56 rounded-md border"
+                    />
+                  )}
                   <AnswerSpace q={q} />
                 </div>
               </li>

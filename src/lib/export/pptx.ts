@@ -25,8 +25,9 @@ export async function buildSlidesPptx(deck: SlideExport): Promise<Blob> {
     page.addText(slide.title, { x: 0.6, y: 0.4, w: 12.1, h: 1, fontSize: 28, bold: true });
     page.addText(
       slide.bullets.map((text) => ({ text, options: { bullet: true, breakLine: true } })),
-      { x: 0.8, y: 1.6, w: 11.7, h: 5, fontSize: 20, valign: "top" },
+      { x: 0.8, y: 1.6, w: slide.image ? 6.2 : 11.7, h: 5, fontSize: 20, valign: "top" },
     );
+    if (slide.image) page.addImage({ data: slide.image, x: 7.3, y: 1.8, w: 5.4, h: 3.6 });
     if (slide.notes) page.addNotes(slide.notes);
   }
   return (await pptx.write({ outputType: "blob" })) as Blob;
