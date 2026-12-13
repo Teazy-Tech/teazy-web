@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { stubApi, TEACHER } from "@/test/api";
@@ -66,6 +66,74 @@ describe("AccountHome", () => {
     const alert = await screen.findByRole("alert");
     expect(alert).not.toHaveTextContent("NOT_IMPLEMENTED");
     expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  describe("plan and usage", () => {
+    const allowance = (used: number, limit: number | null) => ({
+      used,
+      limit,
+      remaining: limit === null ? null : Math.max(limit - used, 0),
+    });
+    const usage = (overrides: object = {}) => ({
+      data: {
+        plan: "free",
+        features: {
+          periodStart: "2026-12-01",
+          resetsAt: "2027-01-01T00:00:00.000Z",
+          lesson: allowance(7, 10),
+          quiz: allowance(0, 10),
+          worksheet: allowance(2, 2),
+          slides: allowance(0, 2),
+          video: { ...allowance(0, 1), credits: 0 },
+        },
+        assessment: {
+          periodStart: "2026-12-01",
+          resetsAt: "2027-01-01T00:00:00.000Z",
+          used: 1,
+          limit: 2,
+          remaining: 1,
+          packRemaining: 0,
+        },
+        ...overrides,
+      },
+    });
+
+    it("shows the plan and what is used of each allowance", async () => {
+      stubApi({ "GET /me": { body: { data: profile } }, "GET /usage": { body: usage() } });
+      setup();
+
+      const list = await screen.findByRole("list", { name: "Used this month" });
+      expect(screen.getByText("Free")).toBeInTheDocument();
+      expect(screen.getByText(/reset on 1 January/)).toBeInTheDocument();
+      expect(within(list).getByText("7 of 10 used")).toBeInTheDocument();
+      expect(within(list).getByText("2 of 2 used")).toBeInTheDocument();
+      expect(within(list).getByText("1 of 2 used")).toBeInTheDocument();
+    });
+
+    it("says unlimited for a paid plan, and mentions purchased credits", async () => {
+      const paid = usage({ plan: "standard" });
+      paid.data.features.lesson = allowance(40, null);
+      paid.data.features.video = { ...allowance(3, 20), credits: 5 };
+      stubApi({ "GET /me": { body: { data: profile } }, "GET /usage": { body: paid } });
+      setup();
+
+      const list = await screen.findByRole("list", { name: "Used this month" });
+      expect(screen.getByText("Teazy AI Pro")).toBeInTheDocument();
+      expect(within(list).getByText("40 used, no limit")).toBeInTheDocument();
+      expect(within(list).getByText("3 of 20 used, plus 5 purchased")).toBeInTheDocument();
+    });
+
+    it("says so, without raw errors, when usage can't be loaded", async () => {
+      stubApi({ "GET /me": { body: { data: profile } } });
+      setup();
+
+      expect(await screen.findByText(/couldn't load your plan/)).toBeInTheDocument();
+      expect(screen.queryByText("NOT_IMPLEMENTED")).toBeNull();
+      expect(screen.getByRole("link", { name: "Compare plans" })).toHaveAttribute(
+        "href",
+        "/pricing",
+      );
+    });
   });
 
   it("signs out", async () => {
