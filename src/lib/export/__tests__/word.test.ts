@@ -29,4 +29,16 @@ describe("buildLessonDocx", () => {
     expect(html).toContain("<ol><li>Introduction</li><li>Development</li></ol>");
     expect(html).toContain("Area = π r²");
   });
+
+  it("puts a page break between the questions and the answer key", async () => {
+    const blob = await buildLessonDocx({
+      title: "Quiz",
+      markdown: ["Questions", "<!-- pagebreak -->", "Answer key"].join("\n"),
+    });
+    const { value: html } = await mammoth.convertToHtml(
+      { buffer: Buffer.from(await blob.arrayBuffer()) },
+      { styleMap: ["br[type='page'] => hr.page-break"] },
+    );
+    expect(html).toMatch(/Questions[\s\S]*<hr class="page-break" \/>[\s\S]*Answer key/);
+  });
 });

@@ -24,7 +24,9 @@ export type Block =
   | { type: "heading"; level: 1 | 2 | 3; runs: TextRun[] }
   | { type: "paragraph"; runs: TextRun[] }
   | { type: "bullet"; runs: TextRun[] }
-  | { type: "numbered"; label: string; runs: TextRun[] };
+  | { type: "numbered"; label: string; runs: TextRun[] }
+  /** Starts the next block on a new page in the PDF and Word file: `<!-- pagebreak -->`. */
+  | { type: "pagebreak" };
 
 const LATEX_SYMBOLS: Record<string, string> = {
   times: "×",
@@ -100,6 +102,11 @@ export function parseLessonMarkdown(markdown: string): Block[] {
   for (const raw of markdown.replace(/\r\n?/g, "\n").split("\n")) {
     const line = raw.trim();
     if (!line || /^(-{3,}|\*{3,}|_{3,})$/.test(line)) continue;
+
+    if (/^<!--\s*pagebreak\s*-->$/i.test(line)) {
+      blocks.push({ type: "pagebreak" });
+      continue;
+    }
 
     const heading = /^(#{1,6})\s+(.*)$/.exec(line);
     if (heading) {

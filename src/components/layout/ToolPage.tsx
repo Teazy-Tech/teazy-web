@@ -36,7 +36,7 @@ export function ToolPage({
   const Icon = item.icon;
   return (
     <div className={cn("mx-auto w-full", width === "narrow" ? "max-w-3xl" : "max-w-5xl")}>
-      <header className="flex items-start gap-3">
+      <header className="flex items-start gap-3 print:hidden">
         <span className="bg-primary/10 text-primary mt-1 grid size-10 shrink-0 place-items-center rounded-lg">
           <Icon className="size-5" aria-hidden />
         </span>

@@ -70,4 +70,15 @@ describe("pdfSafe", () => {
   it("keeps Windows-1252 characters such as × ÷ ° and curly quotes", () => {
     expect(pdfSafe("3 × 4 ÷ 2 = 6° “ok” – •")).toBe("3 × 4 ÷ 2 = 6° “ok” – •");
   });
+
+  it("starts the answer key on a new page at a page break, and never adds a blank page", async () => {
+    const marked = {
+      title: "Quiz",
+      markdown: "Questions\n<!-- pagebreak -->\n<!-- pagebreak -->\nAnswer key",
+    };
+    const { content } = await pdfText(buildLessonPdf(marked));
+    expect(content).toContain("(Page 1 of 2) Tj");
+    expect(content).toContain("(Page 2 of 2) Tj");
+    expect(content).not.toContain("of 3) Tj");
+  });
 });

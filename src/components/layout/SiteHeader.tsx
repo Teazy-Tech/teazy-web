@@ -11,7 +11,7 @@ import { MobileMenu } from "./MobileMenu";
  */
 export function SiteHeader({ menu = true }: { menu?: boolean }) {
   return (
-    <header className="bg-navy sticky top-0 z-40 border-b">
+    <header className="bg-navy sticky top-0 z-40 border-b print:hidden">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
         <Logo />
         <Suspense>

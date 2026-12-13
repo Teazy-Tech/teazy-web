@@ -20,6 +20,7 @@ const TOOLS = [
     heading: "Quiz generator",
     submit: "Create quiz",
     field: /^Lesson notes/,
+    connected: true,
   },
   {
     path: "/worksheets",
