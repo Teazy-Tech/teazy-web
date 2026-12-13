@@ -15,11 +15,16 @@ function parse(data: string): unknown {
   }
 }
 
-async function post(body: CreateLessonBody, signal: AbortSignal | undefined, token: string | null) {
+async function post(
+  body: CreateLessonBody,
+  signal: AbortSignal | undefined,
+  token: string | null,
+  idempotencyKey: string,
+) {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     Accept: "text/event-stream",
-    "Idempotency-Key": crypto.randomUUID(),
+    "Idempotency-Key": idempotencyKey,
   };
   if (token) headers.Authorization = `Bearer ${token}`;
   try {
@@ -53,11 +58,14 @@ export async function streamLesson(
   body: CreateLessonBody,
   { onText, signal }: { onText: (text: string) => void; signal?: AbortSignal },
 ): Promise<Lesson> {
+  // One key for the whole attempt, including the retry after a refreshed token, so the
+  // server can recognise the second request as the same generation.
+  const idempotencyKey = crypto.randomUUID();
   let token = await getAccessToken();
-  let response = await post(body, signal, token);
+  let response = await post(body, signal, token, idempotencyKey);
   if (response.status === 401 && token) {
     token = await refreshAccessToken();
-    if (token) response = await post(body, signal, token);
+    if (token) response = await post(body, signal, token, idempotencyKey);
   }
 
   if (!response.ok) {

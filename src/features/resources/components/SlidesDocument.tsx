@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { SlideDeck } from "@/store/generated/api";
 import type { Picture } from "../hooks/useResourcePictures";
 
@@ -30,11 +31,13 @@ export function SlidesDocument({
                 ))}
             </ul>
             {images[i] && (
-              // eslint-disable-next-line @next/next/no-img-element -- a generated picture held in memory, not a file
-              <img
+              <Image
+                unoptimized
                 src={images[i]}
                 alt={slide.imagePrompt}
-                className="mt-3 max-h-64 rounded-md border"
+                width={512}
+                height={512}
+                className="mt-3 h-auto max-h-64 w-auto rounded-md border"
               />
             )}
             {showNotes && slide.notes && (

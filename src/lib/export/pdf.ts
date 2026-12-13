@@ -45,7 +45,9 @@ const WIN_1252_EXTRAS = "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—
 
 export function pdfSafe(text: string): string {
   let out = "";
-  for (const char of text) {
+  // Compose accents first: "e" + a combining accent (how some keyboards and pasted text
+  // arrive) is one printable letter in Windows-1252, not two characters to replace.
+  for (const char of text.normalize("NFC")) {
     const code = char.codePointAt(0) ?? 0;
     if (code === 9) out += " ";
     else if ((code >= 0x20 && code <= 0x7e) || (code >= 0xa0 && code <= 0xff)) out += char;

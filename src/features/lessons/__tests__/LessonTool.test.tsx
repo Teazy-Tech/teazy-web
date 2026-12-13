@@ -141,6 +141,29 @@ describe("LessonTool", () => {
     expect(await screen.findByText("Saved")).toBeInTheDocument();
   });
 
+  it("warns about a blank note, never saves it, and restores the last text on leaving", async () => {
+    const calls = stubFetch({
+      "GET /curricula": curricula,
+      "POST /lessons": () =>
+        stream(`event: done
+data: ${JSON.stringify({ data: lesson })}
+
+`),
+      [`PATCH /lessons/${lesson.id}`]: () => json(200, { data: lesson }),
+    });
+    setup();
+    const user = await createLesson();
+
+    await user.click(await screen.findByRole("button", { name: "Edit" }));
+    await user.clear(screen.getByRole("textbox", { name: "Lesson note text" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("can't be empty");
+
+    await user.click(screen.getByRole("button", { name: "Done editing" }));
+    expect(calls.some((c) => c.key.startsWith("PATCH"))).toBe(false);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByText(/Plants make/)).toBeInTheDocument();
+  });
+
   it("explains a refused generation and shows no lesson", async () => {
     stubFetch({
       "GET /curricula": curricula,

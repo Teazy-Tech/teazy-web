@@ -18,6 +18,16 @@ async function collect(stream: ReadableStream<Uint8Array>) {
 }
 
 describe("readSse", () => {
+  it("keeps one message together when a \\r\\n pair is split across chunks", async () => {
+    const messages = await collect(
+      body("event: delta\r", "\ndata: a\r", "\n\r", "\nevent: done\r\ndata: b\r\n\r\n"),
+    );
+    expect(messages).toEqual([
+      { event: "delta", data: "a" },
+      { event: "done", data: "b" },
+    ]);
+  });
+
   it("reads named events with their data", async () => {
     const messages = await collect(
       body('event: delta\ndata: {"text":"Hi"}\n\n', 'event: done\ndata: {"data":1}\n\n'),
