@@ -67,6 +67,10 @@ describe("pdfSafe", () => {
     expect(pdfSafe("x ≤ 5, √2, π, ₦500 → done")).toBe("x <= 5, sqrt2, pi, N500 -> done");
   });
 
+  it("keeps an accent typed as a letter plus a combining mark", () => {
+    expect(pdfSafe("café résumé")).toBe("café résumé");
+  });
+
   it("keeps Windows-1252 characters such as × ÷ ° and curly quotes", () => {
     expect(pdfSafe("3 × 4 ÷ 2 = 6° “ok” – •")).toBe("3 × 4 ÷ 2 = 6° “ok” – •");
   });

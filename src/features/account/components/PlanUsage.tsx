@@ -40,7 +40,7 @@ function rowsFor({ features, assessment }: Usage): Row[] {
  * (API-13); until then this shows the plan and links to the plans page.
  */
 export function PlanUsage() {
-  const { data, isLoading, isError } = useGetUsageQuery();
+  const { data, isLoading, isError, refetch } = useGetUsageQuery();
   const usage = data?.data;
   const plan = PLANS.find((p) => p.id === usage?.plan);
 
@@ -53,9 +53,12 @@ export function PlanUsage() {
         <Skeleton className="mt-3 h-32 w-full rounded-lg" aria-label="Loading your plan" />
       )}
       {(isError || (!isLoading && !usage)) && (
-        <p className="text-muted-foreground mt-1 text-sm">
-          We couldn&apos;t load your plan just now. Please try again in a moment.
-        </p>
+        <div role="alert" className="mt-1 text-sm">
+          <p className="text-muted-foreground">We couldn&apos;t load your plan just now.</p>
+          <Button variant="outline" size="sm" className="mt-2" onClick={() => void refetch()}>
+            Try again
+          </Button>
+        </div>
       )}
       {usage && (
         <>
@@ -71,9 +74,8 @@ export function PlanUsage() {
               <li key={row.label} className="flex flex-wrap justify-between gap-x-4 py-2">
                 <span>{row.label}</span>
                 <span className="text-muted-foreground">
-                  {row.limit === null
-                    ? `${row.used} used, no limit`
-                    : `${row.used} of ${row.limit} used`}
+                  {/* Paid plans aren't counted, so "unlimited" says more than "0 used". */}
+                  {row.limit === null ? "Unlimited" : `${row.used} of ${row.limit} used`}
                   {row.credits ? `, plus ${row.credits} purchased` : ""}
                 </span>
               </li>

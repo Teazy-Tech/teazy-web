@@ -15,10 +15,20 @@ export async function* readSse(body: ReadableStream<Uint8Array>): AsyncGenerator
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
+  // A `\r` at the end of a chunk may be the first half of a `\r\n` that finishes in the
+  // next chunk, so it waits in `held` until we know. Normalising each chunk on its own
+  // would turn that pair into two line breaks and cut the message in half.
+  let held = "";
   try {
     for (;;) {
       const { done, value } = await reader.read();
-      buffer += decoder.decode(value, { stream: !done }).replace(/\r\n?/g, "\n");
+      let text = held + decoder.decode(value, { stream: !done });
+      held = "";
+      if (!done && text.endsWith("\r")) {
+        held = "\r";
+        text = text.slice(0, -1);
+      }
+      buffer += text.replace(/\r\n?/g, "\n");
       let end: number;
       while ((end = buffer.indexOf("\n\n")) !== -1) {
         const message = parseMessage(buffer.slice(0, end));

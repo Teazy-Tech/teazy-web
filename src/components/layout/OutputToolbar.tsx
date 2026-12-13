@@ -15,9 +15,10 @@ import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import type { SaveStatus } from "@/lib/autosave/useAutosave";
 
 /** Where the teacher's latest edits are: drives the "Saved" status. */
-export type SaveStatus = "idle" | "saving" | "saved" | "error";
+export type { SaveStatus } from "@/lib/autosave/useAutosave";
 
 export interface OutputToolbarProps {
   /** Names the group for screen readers, e.g. "Lesson actions". */

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Worksheet } from "@/store/generated/api";
 import type { Picture } from "../hooks/useResourcePictures";
 
@@ -121,12 +122,14 @@ export function WorksheetDocument({
                     )}
                   </p>
                   {images[n - 1] && (
-                    // `n` is this question's number by now. A generated picture held in memory, not a file.
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    // `n` is this question's number by now.
+                    <Image
+                      unoptimized
                       src={images[n - 1] ?? ""}
                       alt={q.imagePrompt}
-                      className="mt-2 max-h-56 rounded-md border"
+                      width={512}
+                      height={512}
+                      className="mt-2 h-auto max-h-56 w-auto rounded-md border"
                     />
                   )}
                   <AnswerSpace q={q} />

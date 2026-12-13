@@ -63,8 +63,10 @@ describe("AccountHome", () => {
     await user.type(screen.getByRole("textbox", { name: /your name/i }), "Ada");
     await user.click(screen.getByRole("button", { name: "Save profile" }));
 
-    const alert = await screen.findByRole("alert");
-    expect(alert).not.toHaveTextContent("NOT_IMPLEMENTED");
+    // The plan panel also reports that usage can't load here, so look at every alert.
+    const alerts = await screen.findAllByRole("alert");
+    expect(alerts.length).toBeGreaterThan(0);
+    for (const alert of alerts) expect(alert).not.toHaveTextContent("NOT_IMPLEMENTED");
     expect(toast.success).not.toHaveBeenCalled();
   });
 
@@ -119,7 +121,7 @@ describe("AccountHome", () => {
 
       const list = await screen.findByRole("list", { name: "Used this month" });
       expect(screen.getByText("Teazy AI Pro")).toBeInTheDocument();
-      expect(within(list).getByText("40 used, no limit")).toBeInTheDocument();
+      expect(within(list).getByText("Unlimited")).toBeInTheDocument();
       expect(within(list).getByText("3 of 20 used, plus 5 purchased")).toBeInTheDocument();
     });
 

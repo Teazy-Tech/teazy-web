@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { OutputToolbar } from "@/components/layout";
 import { Textarea } from "@/components/ui/textarea";
 import { downloadLessonPdf, downloadLessonWord } from "@/lib/export";
@@ -18,6 +18,8 @@ import { LessonDocument } from "./LessonDocument";
 export function LessonOutput({ lesson }: { lesson: Lesson }) {
   const [content, setContent] = useState(lesson.content);
   const [editing, setEditing] = useState(false);
+  // The last text that was sent to be saved, so a blank edit can be undone.
+  const lastSaved = useRef(lesson.content);
   const save = useLessonSave(lesson.id);
   const exportable = {
     title: lesson.title,
@@ -37,7 +39,11 @@ export function LessonOutput({ lesson }: { lesson: Lesson }) {
         editing={editing}
         onEditChange={(next) => {
           setEditing(next);
-          if (!next) void save.flush();
+          if (next) return;
+          // The API rejects an empty note, so leaving with nothing typed puts the last
+          // saved text back instead of showing text that was never saved.
+          if (!content.trim()) setContent(lastSaved.current);
+          void save.flush();
         }}
         onDownloadPdf={() => downloadLessonPdf(exportable)}
         onDownloadWord={() => downloadLessonWord(exportable)}
@@ -46,17 +52,30 @@ export function LessonOutput({ lesson }: { lesson: Lesson }) {
       />
       <div className="mt-5">
         {editing ? (
-          <Textarea
-            aria-label="Lesson note text"
-            value={content}
-            rows={24}
-            className="font-mono text-sm"
-            onChange={(event) => {
-              setContent(event.target.value);
-              // The API rejects an empty note, so nothing is saved until there is text.
-              if (event.target.value.trim()) save.queue(event.target.value);
-            }}
-          />
+          <>
+            <Textarea
+              aria-label="Lesson note text"
+              value={content}
+              rows={24}
+              className="font-mono text-sm"
+              aria-invalid={!content.trim()}
+              aria-describedby={content.trim() ? undefined : "lesson-blank"}
+              onChange={(event) => {
+                setContent(event.target.value);
+                // The API rejects an empty note, so nothing is saved until there is text.
+                if (event.target.value.trim()) {
+                  lastSaved.current = event.target.value;
+                  save.queue(event.target.value);
+                }
+              }}
+            />
+            {!content.trim() && (
+              <p id="lesson-blank" role="alert" className="text-destructive mt-2 text-sm">
+                A lesson note can&apos;t be empty. Add some text to save it; leaving now keeps the
+                last saved note.
+              </p>
+            )}
+          </>
         ) : (
           <LessonDocument markdown={content} />
         )}
