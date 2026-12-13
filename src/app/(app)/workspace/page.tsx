@@ -6,12 +6,7 @@ export const metadata: Metadata = { title: "My Workspace · Teazy AI" };
 
 export default function WorkspacePage() {
   return (
-    <ToolPage
-      item={personalById("workspace")}
-      connected={false}
-      notConnectedText="Your saved work will be listed here once My Workspace is connected to the new Teazy AI service."
-      width="wide"
-    >
+    <ToolPage item={personalById("workspace")} width="wide">
       <WorkspaceHome />
     </ToolPage>
   );
