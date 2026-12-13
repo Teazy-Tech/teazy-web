@@ -7,8 +7,10 @@
  * it shows "Preparing…" while they run and a plain message if they throw.
  */
 import { exportFileName, type LessonExport } from "./lessonDocument";
+import type { SlideExport } from "./slideDeck";
 
 export type { LessonExport } from "./lessonDocument";
+export type { SlideExport } from "./slideDeck";
 
 export async function downloadLessonPdf(lesson: LessonExport): Promise<void> {
   const [{ buildLessonPdf }, { saveAs }] = await Promise.all([
@@ -24,4 +26,12 @@ export async function downloadLessonWord(lesson: LessonExport): Promise<void> {
     import("file-saver"),
   ]);
   saveAs(await buildLessonDocx(lesson), exportFileName(lesson.title, "docx"));
+}
+
+export async function downloadSlidesPptx(deck: SlideExport): Promise<void> {
+  const [{ buildSlidesPptx }, { saveAs }] = await Promise.all([
+    import("./pptx"),
+    import("file-saver"),
+  ]);
+  saveAs(await buildSlidesPptx(deck), exportFileName(deck.title, "pptx"));
 }

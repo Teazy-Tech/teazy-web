@@ -12,7 +12,7 @@ import {
   TextField,
   useCurricula,
 } from "@/components/forms";
-import { TOOL_NOT_CONNECTED_MESSAGE } from "@/components/layout";
+import { apiErrorMessage } from "@/store/apiError";
 import {
   ASSIGNMENT_TYPES,
   RESOURCE_INITIAL_VALUES,
@@ -22,6 +22,7 @@ import {
   slidesSchema,
   WORKSHEET_QUESTION_COUNTS,
   worksheetSchema,
+  type ResourceFormValues,
   type ResourceKind,
 } from "../resources.schema";
 
@@ -58,9 +59,16 @@ const toOptions = (values: readonly string[]) => values.map((v) => ({ value: v, 
 
 /**
  * Worksheet, slides and rubric requests (WEB-14): one form, the fields that
- * differ per kind. Generation is wired to `POST /resources` in AI-12.
+ * differ per kind. `onGenerate` makes the resource and settles when it is
+ * saved; a failure is shown here so the teacher can try again.
  */
-export function ResourceForm({ kind }: { kind: ResourceKind }) {
+export function ResourceForm({
+  kind,
+  onGenerate,
+}: {
+  kind: ResourceKind;
+  onGenerate: (values: ResourceFormValues) => Promise<unknown>;
+}) {
   const { curricula } = useCurricula();
   const { requireAuth } = useAuthGate();
   const copy = COPY[kind];
@@ -71,10 +79,14 @@ export function ResourceForm({ kind }: { kind: ResourceKind }) {
       schema={schema}
       initialValues={RESOURCE_INITIAL_VALUES[kind]}
       aria-label={copy.label}
-      onSubmit={(values, helpers) => {
+      onSubmit={async (values, helpers) => {
         helpers.setStatus(undefined);
         if (!requireAuth({ feature: kind, values, autoSubmit: true })) return;
-        helpers.setStatus({ formError: TOOL_NOT_CONNECTED_MESSAGE });
+        try {
+          await onGenerate(values);
+        } catch (error) {
+          helpers.setStatus({ formError: apiErrorMessage(error) });
+        }
       }}
     >
       <ResumePendingAction feature={kind} />

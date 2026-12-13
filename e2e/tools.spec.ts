@@ -27,13 +27,21 @@ const TOOLS = [
     heading: "Worksheet designer",
     submit: "Create worksheet",
     field: /^Topic/,
+    connected: true,
   },
-  { path: "/slides", heading: "Presentation slides", submit: "Create slides", field: /^Topic/ },
+  {
+    path: "/slides",
+    heading: "Presentation slides",
+    submit: "Create slides",
+    field: /^Topic/,
+    connected: true,
+  },
   {
     path: "/rubrics",
     heading: "Rubric generator",
     submit: "Create rubric",
     field: /^Assignment\b(?! type)/,
+    connected: true,
   },
 ];
 

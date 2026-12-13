@@ -135,7 +135,7 @@ function unbold(runs: TextRun[]): TextRun[] {
 }
 
 /** A safe, readable file name: "Photosynthesis (JSS 1)" → "Photosynthesis-JSS-1.pdf". */
-export function exportFileName(title: string, extension: "pdf" | "docx"): string {
+export function exportFileName(title: string, extension: "pdf" | "docx" | "pptx"): string {
   const base = title
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
