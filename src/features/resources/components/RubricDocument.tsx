@@ -10,22 +10,22 @@ export function RubricDocument({ rubric }: { rubric: Rubric }) {
             <th scope="col" className="border px-3 py-2 text-left">
               Criterion
             </th>
-            {rubric.levels.map((level) => (
-              <th key={level} scope="col" className="border px-3 py-2 text-left">
+            {rubric.levels.map((level, i) => (
+              <th key={i} scope="col" className="border px-3 py-2 text-left">
                 {level}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {rubric.criteria.map((c) => (
-            <tr key={c.name} className="break-inside-avoid align-top">
+          {rubric.criteria.map((c, row) => (
+            <tr key={row} className="break-inside-avoid align-top">
               <th scope="row" className="border px-3 py-2 text-left">
                 {c.name}
                 <span className="text-muted-foreground block font-normal">{c.weight}%</span>
               </th>
               {rubric.levels.map((level, i) => (
-                <td key={level} className="border px-3 py-2">
+                <td key={i} className="border px-3 py-2">
                   {c.descriptors[i]}
                 </td>
               ))}

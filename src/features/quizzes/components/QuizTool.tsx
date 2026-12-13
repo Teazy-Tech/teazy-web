@@ -23,7 +23,7 @@ function QuizToolInner() {
   const { curricula } = useCurricula();
   const [createQuiz] = useCreateQuizMutation();
   const saved = useGetQuizQuery({ id: savedId ?? "" }, { skip: !savedId });
-  const quiz = saved.data?.data;
+  const quiz = saved.currentData?.data;
 
   return (
     <div className="space-y-8">

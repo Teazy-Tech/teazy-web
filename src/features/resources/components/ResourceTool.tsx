@@ -27,8 +27,9 @@ function ResourceToolInner({ kind }: { kind: ResourceKind }) {
   const savedId = useSearchParams().get("id");
   const { curricula } = useCurricula();
   const [createResource] = useCreateResourceMutation();
+  // `currentData` is empty while another resource loads, so the old one never flashes under a new address.
   const saved = useGetResourceQuery({ id: savedId ?? "" }, { skip: !savedId });
-  const resource = saved.data?.data;
+  const resource = saved.currentData?.data;
   const shown = resource?.kind === kind && resource.content ? resource : null;
   const elsewhere = resource && resource.kind !== kind ? PATH[resource.kind as ResourceKind] : null;
 
@@ -51,7 +52,7 @@ function ResourceToolInner({ kind }: { kind: ResourceKind }) {
         />
       </div>
       {shown && <ResourceOutput key={shown.id} resource={shown} />}
-      {savedId && saved.isLoading && (
+      {savedId && saved.isFetching && !resource && (
         <Skeleton className="h-64 w-full rounded-xl" aria-label="Loading your work" />
       )}
       {savedId && saved.isError && (
@@ -59,9 +60,11 @@ function ResourceToolInner({ kind }: { kind: ResourceKind }) {
           {apiErrorMessage(saved.error)}
         </p>
       )}
-      {resource && !shown && !elsewhere && (
+      {resource && !elsewhere && !shown && (
         <p role="alert" className="text-destructive text-sm">
-          That isn&apos;t a {kind} that can be shown here.
+          {resource.kind === kind
+            ? `This ${kind} has no content to show.`
+            : `That isn't a ${kind} that can be shown here.`}
         </p>
       )}
     </div>

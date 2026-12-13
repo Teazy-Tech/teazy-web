@@ -100,6 +100,21 @@ describe("AccountHome", () => {
       },
     });
 
+    it("lets the teacher try again when the plan can't be loaded", async () => {
+      const routes: Record<string, { status?: number; body: unknown }> = {
+        "GET /me": { body: { data: profile } },
+        "GET /usage": { status: 500, body: { error: { code: "INTERNAL_ERROR" } } },
+      };
+      stubApi(routes);
+      const user = userEvent.setup();
+      setup();
+
+      const retry = await screen.findByRole("button", { name: "Try again" });
+      routes["GET /usage"] = { status: 200, body: usage() }; // the API answers on the second try
+      await user.click(retry);
+      expect(await screen.findByRole("list", { name: "Used this month" })).toBeInTheDocument();
+    });
+
     it("shows the plan and what is used of each allowance", async () => {
       stubApi({ "GET /me": { body: { data: profile } }, "GET /usage": { body: usage() } });
       setup();

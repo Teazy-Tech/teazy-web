@@ -4,10 +4,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PLANS } from "@/lib/plans";
+import { resetDate } from "@/lib/resetDate";
 import { useGetUsageQuery, type Usage } from "@/store/generated/api";
-
-const dateOf = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
 
 interface Row {
   label: string;
@@ -64,9 +62,9 @@ export function PlanUsage() {
         <>
           <p className="mt-1 text-sm">
             You&apos;re on <strong>{plan?.name ?? usage.plan}</strong>. Monthly allowances reset on{" "}
-            {dateOf(usage.features.resetsAt)}
+            {resetDate(usage.features.resetsAt)}
             {usage.assessment.resetsAt !== usage.features.resetsAt &&
-              `; marking resets on ${dateOf(usage.assessment.resetsAt)}`}
+              `; marking resets on ${resetDate(usage.assessment.resetsAt)}`}
             .
           </p>
           <ul aria-label="Used this month" className="mt-4 divide-y text-sm">

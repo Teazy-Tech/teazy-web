@@ -178,7 +178,7 @@ describe("ResourceTool", () => {
         json(200, { data: { ...WORKSHEET, content: null } }),
     });
     setup("worksheet");
-    expect(await screen.findByText(/isn't a worksheet/)).toBeInTheDocument();
+    expect(await screen.findByText("This worksheet has no content to show.")).toBeInTheDocument();
     expect(router.replace).not.toHaveBeenCalled();
   });
 });

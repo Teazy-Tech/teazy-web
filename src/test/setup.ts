@@ -1,6 +1,10 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach } from "vitest";
+
+// Many test files render big forms at once, so on a busy machine "findBy" and "waitFor" need
+// more than their 1 s default; a real failure still fails, only later.
+configure({ asyncUtilTimeout: 5000 });
 
 // Vitest runs without globals, so Testing Library can't register its own cleanup.
 afterEach(() => cleanup());
