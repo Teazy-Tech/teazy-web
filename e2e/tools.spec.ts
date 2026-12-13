@@ -4,11 +4,17 @@ import { expect, test, type Page } from "@playwright/test";
 // form; pressing the button asks them to sign in and keeps what they typed.
 // No cookies, so nobody is signed in and Supabase is never asked for a session.
 
-// Not listed yet because their pages aren't built: /videos (AI-17),
-// /simplifier (AI-16) and /assessment/bulk (WEB-17). Add each when it lands.
+// Not listed yet: /videos (AI-17) and /simplifier (AI-16) are built, but the
+// simplifier has no Subject field, which `chooseTeachingContext` always fills;
+// /assessment/bulk (WEB-17) has no page yet. Add each when its journey fits.
 const TOOLS = [
   { path: "/lessons", heading: "Lesson notes", submit: "Create lesson note", field: /^Topic/ },
-  { path: "/quizzes", heading: "Quiz generator", submit: "Create quiz", field: /^Topic/ },
+  {
+    path: "/quizzes",
+    heading: "Quiz generator",
+    submit: "Create quiz",
+    field: /^Lesson notes/,
+  },
   {
     path: "/worksheets",
     heading: "Worksheet designer",

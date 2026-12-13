@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Quiz generator · Teazy AI" };
 
 export default function QuizzesPage() {
   return (
-    <ToolPage item={toolById("quizzes")} connected={false}>
+    <ToolPage item={toolById("quizzes")} usage="quiz" connected={false}>
       <Suspense fallback={<FormSkeleton fields={5} />}>
         <QuizForm />
       </Suspense>

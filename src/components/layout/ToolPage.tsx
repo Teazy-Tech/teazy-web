@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import type { NavItem } from "./nav";
+import { UsagePanel, type UsageFeature } from "./UsagePanel";
 
 /** Shown by a tool's Generate button until its API endpoint is live. */
 export const TOOL_NOT_CONNECTED_MESSAGE =
@@ -12,6 +13,8 @@ export const TOOL_NOT_CONNECTED_MESSAGE =
  * The frame of every tool and personal page: the heading and description from
  * `nav.ts` (one wording everywhere), an optional notice, then the page content.
  *
+ * `usage` adds the monthly allowance panel for that feature (WEB-13).
+ *
  * `connected={false}` explains up front that the page works but can't create
  * anything yet, so a teacher never mistakes it for a broken tool.
  */
@@ -20,12 +23,14 @@ export function ToolPage({
   connected = true,
   notConnectedText = "You can fill in the form, but this tool can't create anything until it's connected to the new Teazy AI service.",
   width = "narrow",
+  usage,
   children,
 }: {
   item: NavItem;
   connected?: boolean;
   notConnectedText?: string;
   width?: "narrow" | "wide";
+  usage?: UsageFeature;
   children: ReactNode;
 }) {
   const Icon = item.icon;
@@ -40,6 +45,7 @@ export function ToolPage({
           <p className="text-muted-foreground mt-1">{item.description}</p>
         </div>
       </header>
+      {usage && <UsagePanel feature={usage} />}
       {!connected && (
         <Alert className="mt-6">
           <Info aria-hidden />
