@@ -1,10 +1,18 @@
 "use client";
 
-import { CameraIcon, FileTextIcon, Loader2Icon, UploadIcon, XIcon } from "lucide-react";
+import {
+  CameraIcon,
+  FileTextIcon,
+  Loader2Icon,
+  TriangleAlertIcon,
+  UploadIcon,
+  XIcon,
+} from "lucide-react";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { compressImage, mapWithConcurrency, type CompressOptions } from "@/lib/image/compress";
+import { checkPhotoQuality, PHOTO_ISSUE_TEXT, type PhotoIssue } from "@/lib/image/quality";
 import { cn } from "@/lib/utils";
 import { FieldShell } from "./FieldShell";
 import { useKitField, type KitFieldOptions } from "./useKitField";
@@ -20,6 +28,11 @@ export interface FileUploadFieldProps extends KitFieldOptions {
   /** Show a "Take photo" button that opens the phone camera. */
   allowCamera?: boolean;
   compressOptions?: CompressOptions;
+  /**
+   * Check each photo for blur, poor light and low resolution, and say so under
+   * its thumbnail. Advice only: the photo is still added. Off by default.
+   */
+  checkQuality?: boolean;
   disabled?: boolean;
   className?: string;
 }
@@ -69,6 +82,7 @@ export function FileUploadField({
   maxSizeMb = 10,
   allowCamera = true,
   compressOptions,
+  checkQuality = false,
   disabled,
   className,
 }: FileUploadFieldProps) {
@@ -83,6 +97,9 @@ export function FileUploadField({
   const [notice, setNotice] = useState("");
   const [problems, setProblems] = useState<string[]>([]);
   const [dragging, setDragging] = useState(false);
+  const [photoIssues, setPhotoIssues] = useState<ReadonlyMap<File, readonly PhotoIssue[]>>(
+    () => new Map(),
+  );
   const cameraRef = useRef<HTMLInputElement>(null);
   const noticeId = useId();
 
@@ -103,23 +120,40 @@ export function FileUploadField({
 
     setProcessing(true);
     try {
-      const processed = await mapWithConcurrency(toProcess, 2, (f) =>
-        compressImage(f, compressOptions),
-      );
-      const fitting = processed.filter((f) => {
-        if (f.size > maxSizeMb * 1024 * 1024) {
-          found.push(`${f.name} is larger than ${maxSizeMb} MB`);
-          return false;
-        }
-        return true;
+      // Compress, then look at what will actually be uploaded; two at a time, as decoding is heavy.
+      const processed = await mapWithConcurrency(toProcess, 2, async (f) => {
+        const file = await compressImage(f, compressOptions);
+        const issues = checkQuality ? await checkPhotoQuality(file) : null;
+        return { file, issues };
       });
-      await helpers.setValue([...files, ...fitting]);
+      const fitting = processed
+        .filter(({ file: f }) => {
+          if (f.size > maxSizeMb * 1024 * 1024) {
+            found.push(`${f.name} is larger than ${maxSizeMb} MB`);
+            return false;
+          }
+          return true;
+        })
+        .map(({ file, issues }) => ({ file, issues }));
+      const fittingFiles = fitting.map(({ file }) => file);
+      const flagged = fitting.filter(({ issues }) => issues && issues.length > 0);
+      if (flagged.length > 0) {
+        setPhotoIssues((current) => {
+          const next = new Map(current);
+          for (const { file, issues } of flagged) next.set(file, issues ?? []);
+          return next;
+        });
+      }
+      await helpers.setValue([...files, ...fittingFiles]);
       void helpers.setTouched(true, false);
-      const added = fitting.length
-        ? `${fitting.length} file${fitting.length === 1 ? "" : "s"} added.`
+      const added = fittingFiles.length
+        ? `${fittingFiles.length} file${fittingFiles.length === 1 ? "" : "s"} added.`
+        : "";
+      const advice = flagged.length
+        ? `${flagged.length} photo${flagged.length === 1 ? " may" : "s may"} be hard to read: check the warnings below.`
         : "";
       setProblems(found);
-      setNotice([added, ...found].filter(Boolean).join(" "));
+      setNotice([added, advice, ...found].filter(Boolean).join(" "));
     } finally {
       setProcessing(false);
     }
@@ -243,6 +277,18 @@ export function FileUploadField({
                   {index + 1}. {file.name}{" "}
                   <span className="text-muted-foreground">({formatSize(file.size)})</span>
                 </p>
+                {photoIssues.get(file)?.map((issue) => (
+                  <p
+                    key={issue}
+                    className="mt-1 flex items-start gap-1 text-xs text-amber-800 dark:text-amber-300"
+                  >
+                    <TriangleAlertIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                    <span>
+                      <span className="font-medium">Page {index + 1}: </span>
+                      {PHOTO_ISSUE_TEXT[issue]}
+                    </span>
+                  </p>
+                ))}
                 <button
                   type="button"
                   onClick={() => removeAt(index)}
