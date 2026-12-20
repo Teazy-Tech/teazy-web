@@ -43,7 +43,7 @@ describe("AccountHome", () => {
     const user = userEvent.setup();
     setup();
 
-    const name = screen.getByRole("textbox", { name: /your name/i });
+    const name = await screen.findByRole("textbox", { name: /your name/i });
     await waitFor(() => expect(name).toHaveValue("Mrs Ada"));
     await user.clear(name);
     await user.type(name, "Ada Obi");
@@ -60,7 +60,7 @@ describe("AccountHome", () => {
     setup();
 
     expect(screen.getByText("teacher@example.com")).toBeInTheDocument();
-    await user.type(screen.getByRole("textbox", { name: /your name/i }), "Ada");
+    await user.type(await screen.findByRole("textbox", { name: /your name/i }), "Ada");
     await user.click(screen.getByRole("button", { name: "Save profile" }));
 
     // The plan panel also reports that usage can't load here, so look at every alert.

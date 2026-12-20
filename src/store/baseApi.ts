@@ -78,6 +78,9 @@ export const teazyBaseQuery: BaseQueryFn<string | FetchArgs, unknown, ApiError> 
 export const baseApi = createApi({
   reducerPath: "api",
   baseQuery: teazyBaseQuery,
+  // Keep answers for five minutes after the screen using them closes, so going back to a page is
+  // instant. `store/cache.ts` sets longer lives for data that rarely changes.
+  keepUnusedDataFor: 300,
   // Teachers on patchy mobile data: refetch what is on screen when the connection returns.
   refetchOnReconnect: true,
   endpoints: () => ({}),

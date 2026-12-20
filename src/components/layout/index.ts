@@ -11,7 +11,9 @@ export {
   type PersonalId,
   type ToolId,
 } from "./nav";
+export { AppDataPrefetch } from "./AppDataPrefetch";
 export { OutputToolbar, type OutputToolbarProps, type SaveStatus } from "./OutputToolbar";
+export { ServerWakingNotice, SLOW_REQUEST_MS } from "./ServerWakingNotice";
 export { SiteFooter } from "./SiteFooter";
 export { ToolPage, TOOL_NOT_CONNECTED_MESSAGE } from "./ToolPage";
 export { SiteHeader } from "./SiteHeader";
