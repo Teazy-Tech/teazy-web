@@ -3,7 +3,8 @@
 import { getIn, useFormikContext } from "formik";
 import { useEffect, useRef } from "react";
 import { findCurriculum, subjectsForClass, type Curriculum } from "@/lib/curriculum";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { api } from "@/store/generated/api";
+import { useAppDispatch, useAppSelector, useHydrated } from "@/store/hooks";
 import { selectTeachingContext, teachingContextHydrated } from "@/store/slices/teachingContext";
 import { ComboboxField } from "./ComboboxField";
 import { SelectField } from "./SelectField";
@@ -53,6 +54,12 @@ export function TeachingContextFields({
   const { values, setFieldValue } = useFormikContext();
   const saved = useAppSelector(selectTeachingContext);
   const dispatch = useAppDispatch();
+  // Reads the request the page's `useCurricula` already started: no second request. Shown only
+  // after hydration, because the server's HTML is always rendered before the request starts.
+  const hydrated = useHydrated();
+  const curriculaState = api.endpoints.listCurricula.useQueryState();
+  const loadingCurricula = hydrated && curriculaState.isLoading;
+  const curriculaFailed = hydrated && curriculaState.isError;
 
   const curriculumId = (getIn(values, names.curriculum) as string | null | undefined) || null;
   const classLevel = (getIn(values, names.classLevel) as string | null | undefined) || null;
@@ -153,9 +160,24 @@ export function TeachingContextFields({
         name={names.curriculum}
         label="Curriculum"
         required={required}
+        disabled={loadingCurricula}
         options={curricula.map((c) => ({ value: c.id, label: c.label }))}
-        placeholder="Choose a curriculum"
+        placeholder={loadingCurricula ? "Loading curricula…" : "Choose a curriculum"}
       />
+      {curriculaFailed && curricula.length === 0 && (
+        <p role="alert" className="text-destructive text-sm sm:col-span-2">
+          We couldn&apos;t load the curricula.{" "}
+          <button
+            type="button"
+            className="underline underline-offset-2"
+            onClick={() =>
+              void dispatch(api.endpoints.listCurricula.initiate(undefined, { forceRefetch: true }))
+            }
+          >
+            Try again
+          </button>
+        </p>
+      )}
       <SelectField
         name={names.classLevel}
         label={classTerm}

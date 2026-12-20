@@ -246,6 +246,7 @@ From the frontend assessment report (F-xx); these shape the shared pieces:
 - Errors are an `ApiError` (`status`, `code`, `message`, `details`, `requestId`; `src/store/apiError.ts`). Branch on `error.code` and show `apiErrorMessage(error)`, never `error.message` directly (F-22).
 - Success bodies stay as the contract sends them (`{ data, meta? }`), so they match the generated types.
 - `NEXT_PUBLIC_API_URL` may be given with or without `/api/v1`: `parsePublicEnv` adds it when missing, and contract paths are relative to it. Supabase is imported only when the first request needs a token.
+- **Cache:** answers stay cached for 5 minutes after the last screen using them closes (`keepUnusedDataFor` in `baseApi`); `src/store/cache.ts` sets longer lives for data that rarely changes (curricula 1 h, profile and saved items 10 min). Create, edit and delete calls refresh what they touch through the contract's tags, so a longer life only saves repeat requests. `AppDataPrefetch` loads curricula, profile and usage when the app area opens. Show `isLoading` as a skeleton or a disabled control with a label, never an empty one; `ServerWakingNotice` says so when any request takes over 4 s (the host sleeps when idle).
 
 ### Forms (Formik + Zod): the form kit in `src/components/forms/`
 

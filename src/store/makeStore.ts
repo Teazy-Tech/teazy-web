@@ -1,6 +1,7 @@
 import { combineSlices, configureStore } from "@reduxjs/toolkit";
 import { setupListeners } from "@reduxjs/toolkit/query";
 import { baseApi } from "./baseApi";
+import "./cache";
 import { pendingActionSlice } from "./slices/pendingAction";
 import { sessionSlice } from "./slices/session";
 import { teachingContextSlice } from "./slices/teachingContext";
