@@ -1,5 +1,5 @@
 import { Info } from "lucide-react";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import type { NavItem } from "./nav";
@@ -45,7 +45,12 @@ export function ToolPage({
           <p className="text-muted-foreground mt-1">{item.description}</p>
         </div>
       </header>
-      {usage && <UsagePanel feature={usage} />}
+      {usage && (
+        // The panel reads the clock through the usage query; Suspense keeps that out of the static page.
+        <Suspense>
+          <UsagePanel feature={usage} />
+        </Suspense>
+      )}
       {!connected && (
         <Alert className="mt-6">
           <Info aria-hidden />
