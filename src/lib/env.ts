@@ -34,6 +34,9 @@ function blankToUndefined(value: string | undefined): string | undefined {
   return value === undefined || value.trim() === "" ? undefined : value;
 }
 
+/** Adds `/api/v1` to the API URL unless it already ends with it (and drops a trailing slash). */
+const withApiPrefix = (url: string) => url.replace(/\/+$/, "").replace(/(\/api\/v1)?$/, "/api/v1");
+
 function isHttpUrl(value: string): boolean {
   try {
     const { protocol } = new URL(value);
@@ -59,6 +62,7 @@ export function parsePublicEnv(raw: Record<string, string | undefined>): PublicE
   if (problems.length > 0) {
     throw new Error(`Invalid environment variables (see .env.example):\n${problems.join("\n")}`);
   }
+  env.NEXT_PUBLIC_API_URL = withApiPrefix(env.NEXT_PUBLIC_API_URL);
   return env;
 }
 

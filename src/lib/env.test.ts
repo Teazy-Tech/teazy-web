@@ -14,6 +14,15 @@ describe("parsePublicEnv", () => {
     expect(env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY).toBeUndefined();
   });
 
+  it.each([
+    ["https://teazy-api.onrender.com", "https://teazy-api.onrender.com/api/v1"],
+    ["https://teazy-api.onrender.com/", "https://teazy-api.onrender.com/api/v1"],
+    ["https://teazy-api.onrender.com/api/v1", "https://teazy-api.onrender.com/api/v1"],
+    ["https://teazy-api.onrender.com/api/v1/", "https://teazy-api.onrender.com/api/v1"],
+  ])("adds /api/v1 to the API URL only when it is missing (%s)", (given, expected) => {
+    expect(parsePublicEnv({ NEXT_PUBLIC_API_URL: given }).NEXT_PUBLIC_API_URL).toBe(expected);
+  });
+
   it("rejects a malformed URL with the variable name in the message", () => {
     expect(() => parsePublicEnv({ NEXT_PUBLIC_API_URL: "not a url" })).toThrow(
       /NEXT_PUBLIC_API_URL/,

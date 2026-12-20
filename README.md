@@ -245,7 +245,7 @@ From the frontend assessment report (F-xx); these shape the shared pieces:
 - Every non-GET request carries an `Idempotency-Key`: the caller's (a generated endpoint passes it when the contract declares the header) or a new one. Retries reuse it. For a "Try again" button, keep the key from the first attempt and pass it again.
 - Errors are an `ApiError` (`status`, `code`, `message`, `details`, `requestId`; `src/store/apiError.ts`). Branch on `error.code` and show `apiErrorMessage(error)`, never `error.message` directly (F-22).
 - Success bodies stay as the contract sends them (`{ data, meta? }`), so they match the generated types.
-- `NEXT_PUBLIC_API_URL` includes `/api/v1`; contract paths are relative to it. Supabase is imported only when the first request needs a token.
+- `NEXT_PUBLIC_API_URL` may be given with or without `/api/v1`: `parsePublicEnv` adds it when missing, and contract paths are relative to it. Supabase is imported only when the first request needs a token.
 
 ### Forms (Formik + Zod): the form kit in `src/components/forms/`
 
