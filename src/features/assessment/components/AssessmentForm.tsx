@@ -68,6 +68,7 @@ export function AssessmentForm() {
         description={`Photos or a PDF, up to ${MAX_SCRIPT_PAGES} pages, in page order.`}
         maxFiles={MAX_SCRIPT_PAGES}
         allowCamera
+        checkQuality
       />
       <SubmitButton pendingLabel="Uploading script…">Mark script</SubmitButton>
     </Form>
