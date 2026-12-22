@@ -11,7 +11,7 @@ export default function AccountPage() {
     <ToolPage
       item={personalById("account")}
       connected={false}
-      notConnectedText="Saving your profile and managing your plan will work once your account is connected to the new Teazy AI service."
+      notConnectedText="Your profile and usage are live. Buying, changing or cancelling a plan will work once billing is connected."
     >
       <Suspense fallback={<FormSkeleton fields={2} />}>
         <AccountHome />
