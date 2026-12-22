@@ -498,6 +498,10 @@ export type CreateQuizBody = {
   language?: string;
   /** Defaults to "<subject> quiz" or "<topic> quiz". */
   title?: string;
+  /** How many multiple-choice questions to generate. Defaults to 8. */
+  multipleChoiceCount?: number;
+  /** How many short-answer questions to generate. Defaults to 2. */
+  shortAnswerCount?: number;
 };
 export type QuizListResponse = {
   data: Quiz[];

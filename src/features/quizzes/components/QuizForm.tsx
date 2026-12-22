@@ -4,6 +4,7 @@ import { ResumePendingAction, useAuthGate } from "@/components/auth";
 import {
   ErrorSummary,
   Form,
+  SelectField,
   SubmitButton,
   TeachingContextFields,
   TextareaField,
@@ -13,10 +14,14 @@ import {
 import { apiErrorMessage } from "@/store/apiError";
 import {
   LESSON_CONTENT_USED_CHARS,
+  MULTIPLE_CHOICE_COUNTS,
   QUIZ_INITIAL_VALUES,
   quizSchema,
+  SHORT_ANSWER_COUNTS,
   type QuizFormValues,
 } from "../quizzes.schema";
+
+const toOptions = (values: readonly string[]) => values.map((v) => ({ value: v, label: v }));
 
 /**
  * The quiz request: lesson notes in, quiz out. `onGenerate` makes the quiz and
@@ -56,6 +61,19 @@ export function QuizForm({
         maxLength={100_000}
         rows={10}
       />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <SelectField
+          name="multipleChoiceCount"
+          label="Multiple-choice questions"
+          options={toOptions(MULTIPLE_CHOICE_COUNTS)}
+        />
+        <SelectField
+          name="shortAnswerCount"
+          label="Short-answer questions"
+          options={toOptions(SHORT_ANSWER_COUNTS)}
+          description="Choose 0 for a multiple-choice-only quiz."
+        />
+      </div>
       <TextField
         name="topic"
         label="Topic (optional)"

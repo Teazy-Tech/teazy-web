@@ -68,6 +68,35 @@ describe("QuizForm", () => {
     });
   });
 
+  it("starts at 8 multiple-choice and 2 short-answer questions and sends the teacher's choice", async () => {
+    onGenerate.mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    renderWithStore(<QuizForm onGenerate={onGenerate} />, {
+      preloadedState: {
+        session: { status: "signedIn", user: TEACHER },
+        teachingContext: SAVED_TEACHING_CONTEXT,
+      },
+    });
+    const multipleChoice = screen.getByRole("combobox", { name: /multiple-choice questions/i });
+    const shortAnswer = screen.getByRole("combobox", { name: /short-answer questions/i });
+    expect(multipleChoice).toHaveValue("8");
+    expect(shortAnswer).toHaveValue("2");
+
+    await waitFor(() =>
+      expect(screen.getByRole("combobox", { name: /class/i })).toHaveValue("JSS 1"),
+    );
+    await typeNotes(user);
+    await user.selectOptions(multipleChoice, "15");
+    await user.selectOptions(shortAnswer, "0");
+    await user.click(screen.getByRole("button", { name: "Create quiz" }));
+
+    await waitFor(() => expect(onGenerate).toHaveBeenCalledTimes(1));
+    expect(onGenerate.mock.calls[0][0]).toMatchObject({
+      multipleChoiceCount: "15",
+      shortAnswerCount: "0",
+    });
+  });
+
   it("shows why generation failed and keeps what was typed", async () => {
     onGenerate.mockRejectedValue({
       status: 429,

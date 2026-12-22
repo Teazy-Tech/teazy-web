@@ -91,6 +91,8 @@ describe("QuizTool", () => {
       curriculum: "Nigeria (NERDC)",
       classLevel: "JSS 1",
       subject: "Basic Science",
+      multipleChoiceCount: 8,
+      shortAnswerCount: 2,
     });
   });
 
