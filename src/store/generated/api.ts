@@ -359,12 +359,14 @@ export type DocumentText = {
   text: string;
   mimeType: DocumentMimeType & any;
   characters: number;
+  /** 1 for an image. For a PDF, its page count, or null when the file does not show it. */
+  pageCount: number | null;
 };
 export type DocumentTextResponse = {
   data: DocumentText;
 };
 export type OcrUploadBody = {
-  /** Handwritten page(s): JPEG, PNG, WebP, HEIC/HEIF or PDF, up to 10 MB. */
+  /** Handwritten page(s): JPEG, PNG, WebP, HEIC/HEIF or PDF, up to 10 MB and 20 PDF pages. Send one script page per request so a failed page can be retried or removed on its own. */
   file: Blob;
 };
 export type Lesson = {
@@ -498,6 +500,10 @@ export type CreateQuizBody = {
   language?: string;
   /** Defaults to "<subject> quiz" or "<topic> quiz". */
   title?: string;
+  /** How many multiple-choice questions to generate. Defaults to 8. */
+  multipleChoiceCount?: number;
+  /** How many short-answer questions to generate. Defaults to 2. */
+  shortAnswerCount?: number;
 };
 export type QuizListResponse = {
   data: Quiz[];

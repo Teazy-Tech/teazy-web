@@ -21,6 +21,8 @@ export function toCreateQuizBody(
     classLevel: values.classLevel,
     subject: subject?.label ?? values.subjectId,
     topic: optional(values.topic),
+    multipleChoiceCount: Number(values.multipleChoiceCount),
+    shortAnswerCount: Number(values.shortAnswerCount),
   };
 }
 
