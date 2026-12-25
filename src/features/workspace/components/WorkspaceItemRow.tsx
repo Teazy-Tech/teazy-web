@@ -17,7 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { apiErrorMessage } from "@/store/apiError";
 import { useDeleteWorkspaceItemMutation, type WorkspaceItem } from "@/store/generated/api";
-import { kindInfo } from "../workspace.kinds";
+import { typeInfo } from "../workspace.kinds";
 
 const created = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", {
@@ -34,7 +34,7 @@ const created = (iso: string) =>
  */
 export function WorkspaceItemRow({ item }: { item: WorkspaceItem }) {
   const [remove, { isLoading }] = useDeleteWorkspaceItemMutation();
-  const info = kindInfo(item.kind);
+  const info = typeInfo(item.type);
   const Icon = info.icon;
   const href = info.href?.(item.id);
   const about = [item.subject, item.classLevel, item.curriculum].filter(Boolean).join(" · ");

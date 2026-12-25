@@ -22,8 +22,10 @@ vi.mock("sonner", () => ({ toast: toasts }));
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
-const item = (kind: string, id: string, title: string) => ({
+/** `type` is what the item is; it defaults to the kind, as for lessons and quizzes. */
+const item = (kind: string, id: string, title: string, type: string = kind) => ({
   kind,
+  type,
   id,
   title,
   curriculum: "Nigerian",
@@ -82,6 +84,72 @@ describe("WorkspaceHome", () => {
     expect(within(list).queryByRole("link", { name: "Marked script" })).not.toBeInTheDocument();
     expect(within(list).getByText("Can't be opened here yet.")).toBeInTheDocument();
     expect(list).toHaveTextContent("lesson note · Mathematics · JSS 1 · Nigerian · 1 Dec 2026");
+  });
+
+  it("tells worksheets, slides and rubrics apart and opens each on its own page", async () => {
+    stubFetch(() =>
+      page([
+        item("resource", "w1", "Fractions sheet", "worksheet"),
+        item("resource", "s1", "Cells deck", "slides"),
+        item("resource", "u1", "Essay rubric", "rubric"),
+        item("resource", "x1", "Old thing", "resource"),
+      ]),
+    );
+    setup();
+    const list = await screen.findByRole("list", { name: "Your saved work" });
+    expect(within(list).getByRole("link", { name: "Fractions sheet" })).toHaveAttribute(
+      "href",
+      "/worksheets?id=w1",
+    );
+    expect(within(list).getByRole("link", { name: "Cells deck" })).toHaveAttribute(
+      "href",
+      "/slides?id=s1",
+    );
+    expect(within(list).getByRole("link", { name: "Essay rubric" })).toHaveAttribute(
+      "href",
+      "/rubrics?id=u1",
+    );
+    expect(list).toHaveTextContent("worksheet · Mathematics");
+    expect(list).toHaveTextContent("slide deck · Mathematics");
+    expect(list).toHaveTextContent("rubric · Mathematics");
+    // A resource the API could not name falls back to the worksheet page.
+    expect(within(list).getByRole("link", { name: "Old thing" })).toHaveAttribute(
+      "href",
+      "/worksheets?id=x1",
+    );
+  });
+
+  it("lists saved videos, deletes them by kind, and says they can't be opened yet", async () => {
+    const calls = stubFetch((url, method) =>
+      method === "DELETE"
+        ? new Response(null, { status: 204 })
+        : page([item("video", "job_9f2", "Photosynthesis video")]),
+    );
+    setup();
+    const list = await screen.findByRole("list", { name: "Your saved work" });
+    expect(within(list).queryByRole("link")).not.toBeInTheDocument();
+    expect(list).toHaveTextContent("video · Mathematics");
+    expect(within(list).getByText("Can't be opened here yet.")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Delete Photosynthesis video" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Delete" }));
+    await waitFor(() =>
+      expect(
+        calls.some(
+          (c) => c.method === "DELETE" && c.url.pathname.endsWith("/workspace/video/job_9f2"),
+        ),
+      ).toBe(true),
+    );
+  });
+
+  it("filters by videos", async () => {
+    const calls = stubFetch(() => page([]));
+    search.params = new URLSearchParams("kind=video");
+    setup();
+    await waitFor(() =>
+      expect(calls.some((c) => c.url.searchParams.get("kind") === "video")).toBe(true),
+    );
+    expect(screen.getByRole("button", { name: "Videos" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("shows an empty state that links to every tool", async () => {
