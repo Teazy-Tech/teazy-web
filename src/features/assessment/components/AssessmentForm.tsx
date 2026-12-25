@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { ResumePendingAction, useAuthGate } from "@/components/auth";
 import {
   ErrorSummary,
@@ -11,7 +13,9 @@ import {
   TextareaField,
   useCurricula,
 } from "@/components/forms";
-import { TOOL_NOT_CONNECTED_MESSAGE } from "@/components/layout";
+import { apiErrorMessage } from "@/store/apiError";
+import { useAddAssessmentPageMutation, useCreateAssessmentMutation } from "@/store/generated/api";
+import { pageUpload, toCreateAssessmentBody } from "../assessment.request";
 import {
   ASSESSMENT_INITIAL_VALUES,
   ASSESSMENT_TYPES,
@@ -21,23 +25,48 @@ import {
 } from "../assessment.schema";
 
 /**
- * One script to mark: context, how to mark it, and the pages. Upload, OCR,
- * marking, review and release are wired to the assessments API in WEB-16.
+ * One script to mark: context, how to mark it, and the pages. Submitting
+ * creates the script, then sends the pages one request each, so a page that
+ * fails can be retried on its own. The teacher then checks the readings on the
+ * script's own page (`/assessment?id=`).
  */
 export function AssessmentForm() {
   const { curricula } = useCurricula();
   const { requireAuth } = useAuthGate();
+  const router = useRouter();
+  const [create] = useCreateAssessmentMutation();
+  const [addPage] = useAddAssessmentPageMutation();
 
   return (
     <Form
       schema={assessmentSchema}
       initialValues={ASSESSMENT_INITIAL_VALUES}
       aria-label="Script to mark"
-      onSubmit={(values, helpers) => {
+      onSubmit={async (values, helpers) => {
         helpers.setStatus(undefined);
         // Files can't be kept across sign-in; the teacher re-selects the pages.
         if (!requireAuth({ feature: "assessment", values, autoSubmit: false })) return;
-        helpers.setStatus({ formError: TOOL_NOT_CONNECTED_MESSAGE });
+        try {
+          const { data } = await create({
+            createAssessmentBody: toCreateAssessmentBody(values, curricula),
+          }).unwrap();
+          let failed = 0;
+          for (const file of values.pages) {
+            try {
+              await addPage({ id: data.id, assessmentPageUploadBody: pageUpload(file) }).unwrap();
+            } catch {
+              failed += 1;
+            }
+          }
+          if (failed > 0) {
+            toast.error(
+              `${failed} page${failed === 1 ? "" : "s"} didn't upload. You can add ${failed === 1 ? "it" : "them"} again on the next screen.`,
+            );
+          }
+          router.replace(`/assessment?id=${data.id}`, { scroll: false });
+        } catch (error) {
+          helpers.setStatus({ formError: apiErrorMessage(error) });
+        }
       }}
     >
       <ResumePendingAction feature="assessment" />
@@ -70,7 +99,7 @@ export function AssessmentForm() {
         allowCamera
         checkQuality
       />
-      <SubmitButton pendingLabel="Uploading script…">Mark script</SubmitButton>
+      <SubmitButton pendingLabel="Uploading pages…">Upload script</SubmitButton>
     </Form>
   );
 }

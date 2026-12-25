@@ -1,2 +1,3 @@
-// Mark a script (WEB-16). OCR status, review, editable marks and release join when AI-13 / AI-14 are live.
+// Mark a script (WEB-16): the form, then each saved script's page check, marking, review and release.
 export { AssessmentForm } from "./components/AssessmentForm";
+export { AssessmentTool } from "./components/AssessmentTool";

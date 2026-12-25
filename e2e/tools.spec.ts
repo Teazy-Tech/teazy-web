@@ -130,7 +130,7 @@ test("mark a script takes a page and asks a visitor to sign in", async ({ page }
       buffer: Buffer.from("%PDF-1.4\n%%EOF"),
     });
   await expect(page.getByRole("button", { name: "Remove file 1, page1.pdf" })).toBeVisible();
-  await page.getByRole("button", { name: "Mark script" }).click();
+  await page.getByRole("button", { name: "Upload script" }).click();
   await expect(page.getByRole("dialog", { name: "Sign in to continue" })).toBeVisible({
     timeout: 30_000,
   });
