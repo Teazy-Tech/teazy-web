@@ -2,8 +2,8 @@ import { baseApi as api } from "../baseApi";
 export const addTagTypes = [
   "documents",
   "assessments",
-  "curriculum",
   "lessons",
+  "curriculum",
   "me",
   "quizzes",
   "resources",
@@ -172,12 +172,6 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ["assessments"],
       }),
-      listCurricula: build.query<ListCurriculaApiResponse, ListCurriculaApiArg>(
-        {
-          query: () => ({ url: `/curricula` }),
-          providesTags: ["curriculum"],
-        },
-      ),
       createLesson: build.mutation<CreateLessonApiResponse, CreateLessonApiArg>(
         {
           query: (queryArg) => ({
@@ -221,6 +215,12 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ["lessons"],
       }),
+      listCurricula: build.query<ListCurriculaApiResponse, ListCurriculaApiArg>(
+        {
+          query: () => ({ url: `/curricula` }),
+          providesTags: ["curriculum"],
+        },
+      ),
       getMe: build.query<GetMeApiResponse, GetMeApiArg>({
         query: () => ({ url: `/me` }),
         providesTags: ["me"],
@@ -452,9 +452,6 @@ export type SetAssessmentHumanMarksApiArg = {
   id: string;
   assessmentHumanMarksBody: AssessmentHumanMarksBody;
 };
-export type ListCurriculaApiResponse =
-  /** status 200 All curricula. */ CurriculaResponse;
-export type ListCurriculaApiArg = void;
 export type CreateLessonApiResponse =
   /** status 200 `text/event-stream` of LessonStreamEvent: `event: delta` lines with text, then `event: done` with the saved lesson (or `event: error`). A failed generation uses no quota. */ LessonStreamEvent;
 export type CreateLessonApiArg = {
@@ -479,6 +476,9 @@ export type CreateLessonImagesApiResponse =
 export type CreateLessonImagesApiArg = {
   id: string;
 };
+export type ListCurriculaApiResponse =
+  /** status 200 All curricula. Responses are public and cached for one hour. */ CurriculaResponse;
+export type ListCurriculaApiArg = void;
 export type GetMeApiResponse =
   /** status 200 The signed-in user's profile. */ ProfileResponse;
 export type GetMeApiArg = void;
@@ -835,15 +835,6 @@ export type AssessmentHumanMarksBody = {
     awarded: number;
   }[];
 };
-export type Curriculum = {
-  id: string;
-  name: string;
-  classLevels: string[];
-  subjects: string[];
-};
-export type CurriculaResponse = {
-  data: Curriculum[];
-};
 export type Lesson = {
   id: string;
   title: string;
@@ -905,6 +896,29 @@ export type LessonImagesResponse = {
     /** Three diagram data URLs (base64 PNG or JPEG); null where a picture failed. */
     images: (string | null)[];
   };
+};
+export type CurriculumTerminology = {
+  /** Wording for an exam, e.g. "Examination" or "Assessment". */
+  exam: string;
+  /** Wording for a class, e.g. "Class" or "Grade". */
+  class: string;
+};
+export type Curriculum = {
+  id: string;
+  name: string;
+  country: string;
+  flag: string;
+  terminology: CurriculumTerminology;
+  classLevels: string[];
+  /** Canonical subject names for the whole curriculum. Names are the stable identifier used by lessons and workspace filters. */
+  subjects: string[];
+  /** Subjects taught at each class level from classLevels, keyed by the exact class label. */
+  subjectsByClassLevel: {
+    [key: string]: string[];
+  };
+};
+export type CurriculaResponse = {
+  data: Curriculum[];
 };
 export type Profile = {
   id: string;
@@ -1192,12 +1206,12 @@ export const {
   useApproveAssessmentMutation,
   useReleaseAssessmentMutation,
   useSetAssessmentHumanMarksMutation,
-  useListCurriculaQuery,
   useCreateLessonMutation,
   useGetLessonQuery,
   useUpdateLessonMutation,
   useDeleteLessonMutation,
   useCreateLessonImagesMutation,
+  useListCurriculaQuery,
   useGetMeQuery,
   useUpdateMeMutation,
   useCreateQuizMutation,
