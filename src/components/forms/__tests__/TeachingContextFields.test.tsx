@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useFormikContext } from "formik";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import type { Curriculum } from "@/lib/curriculum";
 import { CURRICULA_FIXTURE } from "@/test/fixtures/curricula";
 import type { RootState } from "@/store/makeStore";
 import { renderWithStore } from "@/test/render";
@@ -66,6 +67,43 @@ describe("TeachingContextFields", () => {
       .map((o) => o.textContent);
     expect(labels).toContain("Grade 7");
     expect(labels).not.toContain("SS 2");
+  });
+
+  it("offers only the subjects the curriculum lists for the chosen class", async () => {
+    const user = userEvent.setup();
+    const byClass: Curriculum = {
+      id: "ghana",
+      label: "Ghana Curriculum",
+      country: "Ghana",
+      classTerm: "Class",
+      classes: ["Primary 1", "JHS 1"],
+      subjects: [
+        { id: "mathematics", label: "Mathematics" },
+        { id: "our-world", label: "Our World and Our People" },
+        { id: "french", label: "French" },
+      ],
+      subjectsByClass: {
+        "Primary 1": ["mathematics", "our-world"],
+        "JHS 1": ["mathematics", "french"],
+      },
+    };
+    renderWithStore(
+      <Form
+        schema={schema}
+        initialValues={{ curriculumId: "", classLevel: "", subjectId: "" }}
+        onSubmit={() => {}}
+      >
+        <TeachingContextFields curricula={[byClass]} />
+        <Values />
+      </Form>,
+    );
+    await user.selectOptions(screen.getByRole("combobox", { name: /curriculum/i }), "ghana");
+    await user.selectOptions(screen.getByRole("combobox", { name: /class/i }), "JHS 1");
+    await user.click(screen.getByRole("combobox", { name: /subject/i }));
+    const names = within(await screen.findByRole("listbox"))
+      .getAllByRole("option")
+      .map((o) => o.textContent);
+    expect(names).toEqual(["Mathematics", "French"]);
   });
 
   it("clears a class that doesn't exist in the newly chosen curriculum", async () => {

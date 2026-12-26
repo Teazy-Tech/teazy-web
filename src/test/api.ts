@@ -28,8 +28,16 @@ export const API_CURRICULA: ApiCurriculum[] = [
   {
     id: "nigeria-nerdc",
     name: "Nigeria (NERDC)",
+    country: "Nigeria",
+    flag: "🇳🇬",
+    terminology: { exam: "WAEC", class: "Class" },
     classLevels: ["Primary 1", "JSS 1", "SS 1"],
     subjects: ["Mathematics", "Basic Science"],
+    subjectsByClassLevel: {
+      "Primary 1": ["Mathematics", "Basic Science"],
+      "JSS 1": ["Mathematics", "Basic Science"],
+      "SS 1": ["Mathematics"],
+    },
   },
 ];
 

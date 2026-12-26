@@ -51,8 +51,12 @@ async function stubCurricula(page: Page) {
           {
             id: "nigeria-nerdc",
             name: "Nigeria (NERDC)",
+            country: "Nigeria",
+            flag: "NG",
+            terminology: { exam: "WAEC", class: "Class" },
             classLevels: ["JSS 1"],
-            subjects: ["Basic Science"],
+            subjects: ["Basic Science", "Physics"],
+            subjectsByClassLevel: { "JSS 1": ["Basic Science"] },
           },
         ],
       },

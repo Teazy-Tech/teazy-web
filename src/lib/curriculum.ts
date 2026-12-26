@@ -1,9 +1,9 @@
 /**
  * Curriculum types and pure helpers shared by the store and the form kit.
  *
- * The data comes from the API (`GET /curricula`, API-06), one class list per
- * curriculum. When codegen produces the API type, align `Curriculum` with it
- * here, in one place.
+ * The data comes from the API (`GET /curricula`, API-06): one class list per
+ * curriculum, the class wording it uses, and the subjects taught at each class.
+ * `useCurricula` turns the API's shape into this one, in one place.
  */
 
 export type SchoolLevel = "primary" | "junior" | "senior";
@@ -24,6 +24,12 @@ export interface Curriculum {
   /** The one canonical class list for this curriculum (e.g. "SS 2", never "SSS 2"). */
   classes: string[];
   subjects: CurriculumSubject[];
+  /**
+   * Subject ids taught at each class, keyed by the exact class label. When a
+   * class is listed, exactly these subjects are offered for it; otherwise the
+   * school level of the class decides (see `subjectsForClass`).
+   */
+  subjectsByClass?: Readonly<Record<string, readonly string[]>>;
 }
 
 export function findCurriculum(curricula: readonly Curriculum[], id: string | null | undefined) {
@@ -47,11 +53,19 @@ export function classToLevel(classLabel: string | null | undefined): SchoolLevel
   return null;
 }
 
-/** Subjects of a curriculum taught at the given class; all subjects if the class is unknown. */
+/**
+ * Subjects of a curriculum taught at the given class. The API's list for that
+ * class is used when there is one; otherwise the class's school level decides,
+ * and every subject is offered if the class is unknown.
+ */
 export function subjectsForClass(
   curriculum: Curriculum,
   classLabel: string | null | undefined,
 ): CurriculumSubject[] {
+  const listed = classLabel ? curriculum.subjectsByClass?.[classLabel] : undefined;
+  if (listed) {
+    return listed.flatMap((id) => curriculum.subjects.find((s) => s.id === id) ?? []);
+  }
   const level = classToLevel(classLabel);
   if (!level) return curriculum.subjects;
   return curriculum.subjects.filter((s) => !s.levels || s.levels.includes(level));
